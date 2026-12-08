@@ -9,6 +9,7 @@ use Modules\Instituicoes\Http\Controllers\Instituicao\UnidadeController;
 // /api/v1/instituicao/*  (instituição do contexto: middleware tenant)
 Route::get('perfil', [PerfilController::class, 'show'])->name('perfil.show');
 Route::put('perfil', [PerfilController::class, 'update'])->name('perfil.update');
+Route::put('perfil/marcacoes', [PerfilController::class, 'regrasMarcacao'])->name('perfil.marcacoes');
 
 Route::apiResource('unidades', UnidadeController::class)->except('show');
 Route::apiResource('departamentos', DepartamentoController::class)->except('show');

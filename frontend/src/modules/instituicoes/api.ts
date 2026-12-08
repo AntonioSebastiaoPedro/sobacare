@@ -47,6 +47,15 @@ export function useActualizarPerfil() {
   });
 }
 
+export function useActualizarRegrasMarcacao() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { confirmacao_automatica: boolean; prazo_confirmacao_horas: number }) =>
+      (await api.put<Data<Instituicao>>("instituicao/perfil/marcacoes", input)).data,
+    onSuccess: (data) => qc.setQueryData(tenantKeys.perfil, data),
+  });
+}
+
 export function useUnidades(enabled = true) {
   return useQuery({ queryKey: tenantKeys.unidades, queryFn: async () => (await api.get<Data<Unidade[]>>("instituicao/unidades")).data, enabled });
 }

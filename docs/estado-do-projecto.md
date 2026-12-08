@@ -35,9 +35,9 @@ as fases pós-MVP.
 | Indicador | Valor |
 |---|---|
 | Módulos de backend | 11 (Shared + 10 de domínio) |
-| Rotas da API (`/api/v1`) | 101 — públicas/conta 23 · utente 12 · instituição 45 · admin 21 |
+| Rotas da API (`/api/v1`) | 108 — públicas/conta 23 · utente 15 · instituição 49 · admin 21 |
 | Páginas do frontend | 41 (3 portais + páginas públicas e de autenticação) |
-| Testes automáticos (Pest) | 124 — 79 de funcionalidades + 45 de regras de arquitectura |
+| Testes automáticos (Pest) | 138 — 93 de funcionalidades + 45 de regras de arquitectura |
 | Análise estática | Larastan nível 5 sem erros · Pint · ESLint · `tsc` sem erros |
 | Portais | Utente (roxo) · Instituição/Standalone (verde-azulado) · Super-Admin (roxo, sidebar escura) |
 
@@ -159,8 +159,10 @@ Copiados do projecto galeria-eventos e adaptados. Pormenor em `docs/comandos-mak
 - ✅ Acesso do médico ao portal (`POST /medicos/{id}/acesso`): cria a conta com papel `medico`; é idempotente.
 - ✅ Pesquisa pública de médicos (só activos de instituições activas) e lista global para o super-admin.
 - ✅ Contrato `MedicoDirectory`: `find`, `doUtilizador`, `daInstituicao`, `oferta`, nomes de especialidades, estatísticas.
-- 🟡 O preço de cada especialidade não é mostrado ao utente na pesquisa nem na marcação.
-- 🟡 A duração da consulta definida na especialidade não é usada nas vagas: cada turno tem a sua duração.
+- ✅ O preço (informativo, pago na instituição) e a duração de cada especialidade aparecem ao utente na pesquisa, na ficha
+  do médico, na página da instituição e na marcação ("desde" quando há vários preços).
+- ✅ A duração da especialidade pré-preenche os turnos novos (a instituição pode mudá-la em cada turno).
+- ✅ A lista de médicos indica `sou_eu`: a agenda de um médico com acesso ao portal abre no próprio e só mostra a sua.
 - 🟡 Sem fotografia do médico nem avaliações.
 
 ### 3.5 Agenda ✅
@@ -173,7 +175,12 @@ Copiados do projecto galeria-eventos e adaptados. Pormenor em `docs/comandos-mak
 - ✅ Registar uma ausência dispara `AusenciaRegistada`: os pacientes das consultas activas e ainda por começar nesse
   período são avisados (WhatsApp/SMS e e-mail), com convite para reagendar.
 - 🟡 A ausência não cancela nem remarca as consultas afectadas (fica com a instituição), e a recepção não vê quantas foram afectadas ao registá-la.
-- 🟡 Sem feriados nacionais automáticos.
+- ✅ Feriados nacionais de Angola (Lei n.º 10/11, alterada pela Lei n.º 11/18), com Carnaval e Sexta-Feira Santa
+  calculados pela Páscoa e as pontes (terça → segunda, quinta → sexta): nesses dias não há vagas.
+- ✅ Calendário da instituição (`/agenda/calendario`): abrir num feriado nacional ou fechar um dia útil (com motivo).
+  Fechar um dia avisa os pacientes já marcados (`EncerramentoRegistado`); não cancela as consultas.
+- 🟡 A lista de feriados está no código (`FeriadosNacionais`): mudanças da lei ou feriados extraordinários decretados
+  pelo Governo obrigam a alterar o código. Consultas já marcadas num feriado antes desta alteração não foram avisadas.
 - 🟡 Sem capacidade por gabinete nem limite de consultas por dia.
 - 🔜 `ApiAgendaProvider` (vagas vindas do sistema da instituição): ver 10.1.
 
@@ -211,8 +218,14 @@ Copiados do projecto galeria-eventos e adaptados. Pormenor em `docs/comandos-mak
 - ✅ Tempo real: `MarcacaoActualizada` nos canais da instituição e da conta.
 - ✅ Estatísticas e KPIs: taxa de cancelamento; horas até à confirmação (ignora dados incoerentes); série por dia.
 - ✅ Contrato `MarcacaoDirectory`; exportador de dados pessoais `ConsultasExporter`.
-- 🟡 Não há confirmação automática (opcional por instituição) nem prazo máximo para a instituição confirmar.
-- 🟡 Sem lista de espera.
+- ✅ Confirmação automática opcional por instituição (Definições → Marcações do portal).
+- ✅ Prazo de confirmação (2 a 48 h, 24 h por omissão): `marcacoes:confirmar-expiradas` (a cada 10 min) confirma as
+  pendentes cujo prazo acabou e o paciente é avisado. O prazo acaba sempre `MARCACOES_PRAZO_ALTERACAO_HORAS` antes da
+  consulta. A API devolve `confirmar_ate`, mostrado ao utente e no painel da instituição.
+- ✅ Lista de espera: o utente inscreve-se (para si ou um dependente) para um médico num intervalo de até 62 dias.
+  Quando uma consulta é cancelada e o horário fica mesmo livre, todos os inscritos para esse dia são avisados com um
+  link que pré-preenche a marcação; quem marcar primeiro fica com a vaga. Marcar com o médico tira a pessoa da lista.
+- 🟡 A instituição não vê a lista de espera dos seus médicos.
 - 🟡 Teleconsulta: só a modalidade; **não há link nem sala de vídeo** (ver 10.6).
 - 🟡 Sem marcação recorrente (ex.: consultas de controlo).
 
@@ -221,7 +234,7 @@ Copiados do projecto galeria-eventos e adaptados. Pormenor em `docs/comandos-mak
   - Escolha por preferências: WhatsApp principal, SMS só como reserva, e-mail complementar.
   - Pacientes sem conta recebem por WhatsApp e e-mail.
 - ✅ Avisos de marcações: pedido recebido, consulta marcada ou confirmada, cancelada, reagendada, lembrete,
-  médico ausente na data da consulta.
+  médico ausente ou instituição encerrada na data da consulta, vaga libertada (lista de espera).
   Corre na fila, com 3 tentativas; o envio fica registado e não se repete.
 - ✅ Aviso por e-mail quando o suporte responde a um ticket.
 - ✅ Avisos por e-mail de adesões (aos super-admins) e de mudança de estado da instituição (aos administradores).
@@ -287,8 +300,8 @@ Copiados do projecto galeria-eventos e adaptados. Pormenor em `docs/comandos-mak
 | Página | Estado |
 |---|---|
 | Dashboard (números reais e próximas consultas) | ✅ |
-| Consultas (próximas, passadas e canceladas; detalhes, remarcar, cancelar) | ✅ |
-| Nova marcação em 4 passos (pré-preenchida pela URL) | ✅ |
+| Consultas (próximas, passadas e canceladas; detalhes, remarcar, cancelar; lista de espera) | ✅ |
+| Nova marcação em 4 passos (pré-preenchida pela URL, com preço e inscrição na lista de espera) | ✅ |
 | Histórico (linha temporal da família, impressão) | ✅ |
 | Família (dependentes, próximas consultas da família) | ✅ |
 | Suporte (FAQs, tickets, conversa) | ✅ |
@@ -300,7 +313,7 @@ Copiados do projecto galeria-eventos e adaptados. Pormenor em `docs/comandos-mak
 | Página | Estado |
 |---|---|
 | Painel de Controlo (cartões do dia, pendentes, hoje) | ✅ |
-| Agenda e Calendário (consultas e vagas; clicar para marcar) | ✅ |
+| Agenda e Calendário (consultas e vagas; clicar para marcar; feriados e encerramentos) | ✅ |
 | Consultas Médicas (lista do dia, acções, nova marcação ao balcão) | ✅ |
 | Especialidades (cartões com preço, duração e gabinete) | ✅ |
 | Departamentos | ✅ |
@@ -309,7 +322,7 @@ Copiados do projecto galeria-eventos e adaptados. Pormenor em `docs/comandos-mak
 | Unidades e Sedes | ✅ |
 | Equipa (só administrador) | ✅ |
 | Relatórios (só administrador, exportação conforme o plano) | ✅ |
-| Definições (perfil institucional, contrato) | ✅ |
+| Definições (perfil institucional, contrato, marcações do portal) | ✅ |
 | Suporte | ✅ |
 | Selector de instituição e de unidade; selo "Modo Standalone" | ✅ |
 | Menus por papel (médico e recepção) | ✅ |
@@ -509,13 +522,9 @@ Referência: *Modelo de Negócios MVP SobaCare V1.1*.
 Coisas que funcionam, mas estão incompletas. Algumas já estão referidas nas secções 3 a 6.
 
 **Marcações e agenda**
-- Ausência do médico avisa os pacientes, mas não cancela nem remarca as consultas afectadas.
-- Sem confirmação automática opcional nem prazo de confirmação pela instituição.
-- Sem lista de espera nem aviso de vaga que vagou.
-- A duração definida na especialidade não alimenta os turnos.
-- Sem feriados.
-- A agenda de um médico com acesso ao portal não abre por omissão no próprio médico.
-- Não se mostra o preço da consulta ao utente.
+- Ausência do médico e encerramento da instituição avisam os pacientes, mas não cancelam nem remarcam as consultas.
+- A instituição não vê a lista de espera.
+- Feriados nacionais no código (sem feriados extraordinários nem municipais automáticos).
 
 **Pacientes**
 - Dependentes arquivados saem do histórico do portal.

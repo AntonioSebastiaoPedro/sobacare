@@ -4,6 +4,7 @@ import { ArrowLeft, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { usePesquisaMedicos } from "@/modules/corpo-clinico/api";
+import { precoConsulta } from "@/modules/corpo-clinico/types";
 import { useInstituicaoPublica } from "@/modules/instituicoes/api";
 import { EmptyState } from "@/shared/components/empty-state";
 import { TableSkeleton } from "@/shared/components/loading";
@@ -71,7 +72,10 @@ export function InstituicaoPublicaPage() {
                   <Link href={`/medicos/${m.id}`} className="font-medium hover:text-primary">
                     {m.nome}
                   </Link>
-                  <p className="text-sm text-muted-foreground">{m.especialidades.map((e) => e.nome).join(", ")}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {m.especialidades.map((e) => e.nome).join(", ")}
+                    {precoConsulta(m) ? ` · ${precoConsulta(m)}` : ""}
+                  </p>
                 </div>
                 <Button size="sm" asChild>
                   <Link href={linkMarcar({ medico: m.id, especialidade: m.especialidades[0]?.id })}>Marcar</Link>

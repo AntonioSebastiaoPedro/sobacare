@@ -4,6 +4,7 @@ namespace Modules\Notificacoes\Providers;
 
 use Illuminate\Contracts\Mail\Mailer;
 use Modules\Agenda\Events\AusenciaRegistada;
+use Modules\Agenda\Events\EncerramentoRegistado;
 use Modules\Instituicoes\Events\AdesaoSolicitada;
 use Modules\Instituicoes\Events\InstituicaoEstadoAlterado;
 use Modules\Marcacoes\Events\LembreteConsultaDevido;
@@ -11,9 +12,11 @@ use Modules\Marcacoes\Events\MarcacaoCancelada;
 use Modules\Marcacoes\Events\MarcacaoConfirmada;
 use Modules\Marcacoes\Events\MarcacaoCriada;
 use Modules\Marcacoes\Events\MarcacaoReagendada;
-use Modules\Notificacoes\Listeners\AvisarAusenciaDoMedico;
+use Modules\Marcacoes\Events\VagaLibertadaParaEspera;
+use Modules\Notificacoes\Listeners\AvisarConsultasAfectadas;
 use Modules\Notificacoes\Listeners\AvisarEstadoDaInstituicao;
 use Modules\Notificacoes\Listeners\AvisarRespostaDeSuporte;
+use Modules\Notificacoes\Listeners\AvisarVagaLibertada;
 use Modules\Notificacoes\Listeners\NotificarMarcacao;
 use Modules\Notificacoes\Repositories\Contracts\NotificacaoRepositoryInterface;
 use Modules\Notificacoes\Repositories\Eloquent\NotificacaoRepository;
@@ -40,7 +43,9 @@ class NotificacoesServiceProvider extends ModuleServiceProvider
         TicketRespondido::class => [AvisarRespostaDeSuporte::class],
         AdesaoSolicitada::class => [AvisarEstadoDaInstituicao::class],
         InstituicaoEstadoAlterado::class => [AvisarEstadoDaInstituicao::class],
-        AusenciaRegistada::class => [AvisarAusenciaDoMedico::class],
+        AusenciaRegistada::class => [AvisarConsultasAfectadas::class],
+        EncerramentoRegistado::class => [AvisarConsultasAfectadas::class],
+        VagaLibertadaParaEspera::class => [AvisarVagaLibertada::class],
     ];
 
     public function register(): void

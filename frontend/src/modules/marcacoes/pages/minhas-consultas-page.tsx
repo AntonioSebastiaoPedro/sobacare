@@ -17,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Textarea } from "@/shared/ui/textarea";
 import { useCancelarMinha, useMinhasMarcacoes, useReagendarMinha, useResumoUtente, type TipoLista } from "../api";
+import { MinhaListaEspera } from "../components/lista-espera";
 import { MarcacaoDetalhes } from "../components/marcacao-detalhes";
 import { ReagendarDialog } from "../components/reagendar-dialog";
 import { formatarConsulta } from "../components/vaga-picker";
@@ -97,6 +98,11 @@ export function MinhasConsultasPage() {
                     <TableCell className="text-sm">{MODALIDADES_CONSULTA[m.modalidade]}</TableCell>
                     <TableCell>
                       <StatusBadge tom={ESTADOS_MARCACAO[m.estado].tom}>{ESTADOS_MARCACAO[m.estado].label}</StatusBadge>
+                      {m.confirmar_ate ? (
+                        <span className="mt-1 block text-xs text-muted-foreground">
+                          Resposta até {new Date(m.confirmar_ate).toLocaleString("pt-AO", { timeZone: "Africa/Luanda", dateStyle: "short", timeStyle: "short" })}
+                        </span>
+                      ) : null}
                     </TableCell>
                     <TableCell className="space-x-1 text-right whitespace-nowrap">
                       <Button variant="ghost" size="sm" onClick={() => setDetalhe(m)}>
@@ -131,6 +137,7 @@ export function MinhasConsultasPage() {
           onReagendar={(inicio, feito) => reagendar.mutate({ id: aRemarcar.id, inicio }, { onSuccess: feito, onError: (e) => toast.error(e.message) })}
         />
       ) : null}
+      <MinhaListaEspera />
       <ConfirmDialog
         open={aCancelar !== null}
         onOpenChange={(o) => !o && setACancelar(null)}

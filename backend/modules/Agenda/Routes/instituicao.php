@@ -15,4 +15,8 @@ Route::prefix('agenda')->group(function () {
     Route::delete('bloqueios/{bloqueio}', [AgendaController::class, 'removerBloqueio'])->name('bloqueios.destroy');
 
     Route::get('vagas', [AgendaController::class, 'vagas'])->name('vagas');
+
+    Route::get('calendario', [AgendaController::class, 'calendario'])->name('calendario.index');
+    Route::put('calendario/{data}', [AgendaController::class, 'marcarDia'])->where('data', '\d{4}-\d{2}-\d{2}')->name('calendario.update');
+    Route::delete('calendario/{data}', [AgendaController::class, 'reporDia'])->where('data', '\d{4}-\d{2}-\d{2}')->name('calendario.destroy');
 });

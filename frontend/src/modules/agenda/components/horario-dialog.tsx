@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { DURACOES } from "@/modules/corpo-clinico/types";
 import { useUnidades } from "@/modules/instituicoes/api";
 import { Field } from "@/shared/components/field";
 import { NativeSelect } from "@/shared/components/native-select";
@@ -17,19 +18,21 @@ interface Props {
   aceitaTeleconsulta: boolean;
   horario?: Horario;
   diaInicial?: number;
+  /** Duração definida na especialidade do médico: pré-preenche um turno novo (pode ser alterada). */
+  duracaoSugerida?: { minutos: number; especialidade: string } | null;
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }
 
 /** Turno semanal de atendimento (ex.: segunda 08:00–12:00, consultas de 30 min, presencial). */
-export function HorarioDialog({ medicoId, unidadePadrao, aceitaTeleconsulta, horario, diaInicial = 1, open, onOpenChange }: Props) {
+export function HorarioDialog({ medicoId, unidadePadrao, aceitaTeleconsulta, horario, diaInicial = 1, duracaoSugerida, open, onOpenChange }: Props) {
   const guardar = useGuardarHorario();
   const { data: unidades = [] } = useUnidades();
   const [dados, setDados] = useState(() => ({
     dia_semana: horario?.dia_semana ?? diaInicial,
     hora_inicio: horario?.hora_inicio ?? "08:00",
     hora_fim: horario?.hora_fim ?? "12:00",
-    duracao_slot_min: horario?.duracao_slot_min ?? 30,
+    duracao_slot_min: horario?.duracao_slot_min ?? duracaoSugerida?.minutos ?? 30,
     modalidade: horario?.modalidade ?? ("presencial" as ModalidadeHorario),
     unidade_id: horario?.unidade_id ?? unidadePadrao ?? "",
   }));
@@ -77,9 +80,14 @@ export function HorarioDialog({ medicoId, unidadePadrao, aceitaTeleconsulta, hor
             </Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Duração de cada consulta" htmlFor="h-dur" error={erros.duracao_slot_min}>
+            <Field
+              label="Duração de cada consulta"
+              htmlFor="h-dur"
+              error={erros.duracao_slot_min}
+              hint={duracaoSugerida ? `${duracaoSugerida.especialidade}: ${duracaoSugerida.minutos} min (definida em Especialidades).` : undefined}
+            >
               <NativeSelect id="h-dur" value={dados.duracao_slot_min} onChange={(e) => mudar("duracao_slot_min", Number(e.target.value))}>
-                {[10, 15, 20, 30, 40, 45, 60, 90].map((d) => (
+                {DURACOES.map((d) => (
                   <option key={d} value={d}>
                     {d} minutos
                   </option>

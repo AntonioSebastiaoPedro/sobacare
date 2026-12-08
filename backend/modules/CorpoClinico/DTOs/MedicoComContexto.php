@@ -14,5 +14,7 @@ readonly class MedicoComContexto extends Dto
         public Medico $medico,
         public ?InstituicaoSummary $instituicao,
         public ?UnidadeSummary $unidade,
+        /** @var array<string, array{preco: string|null, duracao_consulta_min: int}> oferta da instituição por especialidade */
+        public array $ofertas = [],
     ) {}
 }

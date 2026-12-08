@@ -53,6 +53,18 @@ class MarcacaoRepository extends BaseRepository implements MarcacaoRepositoryInt
             ->get(['id', 'inicio', 'fim']);
     }
 
+    public function futurasActivasDaInstituicao(string $instituicaoId, CarbonImmutable $de, CarbonImmutable $ate): Collection
+    {
+        return $this->query()->withoutGlobalScopes()
+            ->where('instituicao_id', $instituicaoId)
+            ->whereIn('estado', EstadoMarcacao::activas())
+            ->where('inicio', '<', $ate)
+            ->where('fim', '>', $de)
+            ->where('inicio', '>', now())
+            ->orderBy('inicio')
+            ->get();
+    }
+
     public function futurasActivasDoMedico(string $medicoId, CarbonImmutable $de, CarbonImmutable $ate): Collection
     {
         return $this->query()->withoutGlobalScopes()
@@ -102,6 +114,15 @@ class MarcacaoRepository extends BaseRepository implements MarcacaoRepositoryInt
             ->distinct('paciente_id')
             ->orderBy('paciente_id')
             ->orderByDesc('inicio')
+            ->get();
+    }
+
+    public function pendentesPorComecar(): Collection
+    {
+        return $this->query()->withoutGlobalScopes()
+            ->where('estado', EstadoMarcacao::Pendente->value)
+            ->where('inicio', '>', now())
+            ->orderBy('created_at')
             ->get();
     }
 

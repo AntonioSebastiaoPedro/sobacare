@@ -27,6 +27,11 @@ class MarcacaoDirectoryService implements MarcacaoDirectory
         return $this->apresentador->varios($this->marcacoes->futurasActivasDoMedico($medicoId, $de, $ate));
     }
 
+    public function activasDaInstituicaoEntre(string $instituicaoId, CarbonImmutable $de, CarbonImmutable $ate): array
+    {
+        return $this->apresentador->varios($this->marcacoes->futurasActivasDaInstituicao($instituicaoId, $de, $ate));
+    }
+
     public function dosPacientes(array $pacienteIds): array
     {
         return $this->apresentador->varios($this->marcacoes->dosPacientes($pacienteIds));

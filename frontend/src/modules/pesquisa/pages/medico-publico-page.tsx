@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useMedicoPublico } from "@/modules/corpo-clinico/api";
+import { formatarKz } from "@/modules/corpo-clinico/types";
 import { VagaPicker, formatarConsulta } from "@/modules/marcacoes/components/vaga-picker";
 import type { Modalidade } from "@/modules/marcacoes/types";
 import { EmptyState } from "@/shared/components/empty-state";
@@ -25,6 +26,7 @@ export function MedicoPublicoPage() {
   if (isError || !medico) return <main className="mx-auto max-w-5xl px-4 py-10"><Card><EmptyState titulo="Médico não encontrado" /></Card></main>;
 
   const esp = especialidade || medico.especialidades[0]?.id;
+  const oferta = medico.especialidades.find((e) => e.id === esp);
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-10">
@@ -52,7 +54,17 @@ export function MedicoPublicoPage() {
       </Card>
       <Card>
         <CardHeader className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <CardTitle>Horários disponíveis</CardTitle>
+          <div>
+            <CardTitle>Horários disponíveis</CardTitle>
+            {oferta?.preco || oferta?.duracao_consulta_min ? (
+              <p className="mt-1 text-sm text-muted-foreground">
+                Consulta de {oferta.nome}
+                {oferta.preco ? <>: <strong className="text-foreground">{formatarKz(oferta.preco)}</strong></> : null}
+                {oferta.duracao_consulta_min ? ` · cerca de ${oferta.duracao_consulta_min} min` : ""}
+                {oferta.preco ? " (pago na instituição)" : ""}
+              </p>
+            ) : null}
+          </div>
           <div className="flex gap-2">
             {medico.especialidades.length > 1 ? (
               <NativeSelect aria-label="Especialidade" value={esp} onChange={(e) => setEspecialidade(e.target.value)}>

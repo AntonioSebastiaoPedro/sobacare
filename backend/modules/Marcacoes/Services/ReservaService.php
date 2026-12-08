@@ -45,9 +45,12 @@ class ReservaService
         }
 
         $medico = $this->validarMedico($dados, $instituicaoExigida);
+        // A recepção marca já confirmado; o portal fica pendente até a instituição confirmar, salvo se ela
+        // tiver escolhido a confirmação automática.
+        $confirmada = $canal === Canal::Recepcao || (bool) $this->instituicoes->find($medico->instituicaoId)?->confirmacaoAutomatica;
 
         try {
-            $marcacao = DB::transaction(function () use ($dados, $canal, $marcadoPor, $medico, $reagendadaDe) {
+            $marcacao = DB::transaction(function () use ($dados, $canal, $marcadoPor, $medico, $reagendadaDe, $confirmada) {
                 $this->marcacoes->bloquearAgendaDoMedico($medico->id);
 
                 $vaga = $this->agenda->vagaEm($medico->id, $dados->inicio, $dados->modalidade->value)
@@ -66,9 +69,8 @@ class ReservaService
                     'inicio' => $vaga->inicio,
                     'fim' => $vaga->fim,
                     'modalidade' => $dados->modalidade,
-                    // A recepção marca já confirmado; o portal fica pendente até a instituição confirmar.
-                    'estado' => $canal === Canal::Recepcao ? EstadoMarcacao::Confirmada : EstadoMarcacao::Pendente,
-                    'confirmada_em' => $canal === Canal::Recepcao ? now() : null,
+                    'estado' => $confirmada ? EstadoMarcacao::Confirmada : EstadoMarcacao::Pendente,
+                    'confirmada_em' => $confirmada ? now() : null,
                     'observacoes' => $dados->observacoes,
                     'reagendada_de_id' => $reagendadaDe,
                     'idempotency_key' => $dados->idempotencyKey,

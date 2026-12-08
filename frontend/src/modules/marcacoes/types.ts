@@ -19,6 +19,8 @@ export interface Marcacao {
   especialidade: { id: string; nome: string; gabinete: string | null };
   paciente: { id: string; nome: string; processo: string | null; telefone: string | null };
   criada_em: string;
+  /** Pendente: até quando a instituição pode confirmar (depois fica confirmada sozinha). */
+  confirmar_ate: string | null;
 }
 
 /** Aviso de tempo real (Reverb) enviado pelo backend. */
@@ -44,3 +46,16 @@ export const MODALIDADES_CONSULTA: Record<Modalidade, string> = {
   presencial: "Presencial",
   teleconsulta: "Teleconsulta",
 };
+
+/** Inscrição na lista de espera de um médico (aviso quando vaga um horário). */
+export interface EntradaEspera {
+  id: string;
+  paciente: { id: string; nome: string };
+  medico: { id: string; nome: string };
+  especialidade: { id: string; nome: string };
+  instituicao: { nome: string };
+  modalidade: Modalidade;
+  de: string;
+  ate: string;
+  ultimo_aviso_em: string | null;
+}

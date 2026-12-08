@@ -49,3 +49,15 @@ export const MODALIDADES: Record<ModalidadeHorario, string> = {
 export function diaIso(data: Date) {
   return ((data.getDay() + 6) % 7) + 1;
 }
+
+/** Dia fora do normal no calendário da instituição (feriado nacional ou excepção). */
+export interface DiaCalendario {
+  dia: string;
+  /** Nome do feriado nacional, se for um. */
+  feriado: string | null;
+  /** fecha = a instituição fecha num dia útil; abre = abre num feriado. */
+  excepcao: "fecha" | "abre" | null;
+  motivo: string | null;
+  /** Sem vagas neste dia. */
+  fechado: boolean;
+}

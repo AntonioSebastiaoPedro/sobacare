@@ -34,6 +34,8 @@ class InstituicaoResource extends JsonResource
             'estado' => $this->estado->value,
             'motivo_estado' => $this->motivo_estado,
             'aprovada_em' => $this->aprovada_em?->toIso8601String(),
+            'confirmacao_automatica' => (bool) $this->confirmacao_automatica,
+            'prazo_confirmacao_horas' => (int) $this->prazo_confirmacao_horas,
             'unidades_count' => $this->whenCounted('unidades'),
             'criada_em' => $this->created_at?->toIso8601String(),
         ];

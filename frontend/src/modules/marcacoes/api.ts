@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, request, type Paginated } from "@/shared/api/client";
 import type { Vaga } from "@/modules/agenda/types";
-import type { Marcacao, Modalidade } from "./types";
+import type { EntradaEspera, Marcacao, Modalidade } from "./types";
 
 type Data<T> = { data: T };
 
@@ -128,5 +128,31 @@ export function useAccaoMarcacao() {
     mutationFn: async ({ id, accao, ...body }: { id: string; accao: "confirmar" | "cancelar" | "fechar" | "reagendar"; motivo?: string; resultado?: string; inicio?: string }) =>
       (await api.patch<Data<Marcacao>>(`instituicao/marcacoes/${id}/${accao}`, body)).data,
     onSuccess: () => qc.invalidateQueries({ queryKey: ["instituicao"] }),
+  });
+}
+
+// ---------- Lista de espera (utente) ----------
+
+export function useListaEspera() {
+  return useQuery({
+    queryKey: ["utente", "lista-espera"],
+    queryFn: async () => (await api.get<Data<EntradaEspera[]>>("utente/lista-espera")).data,
+  });
+}
+
+export function useInscreverListaEspera() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { paciente_id: string; medico_id: string; especialidade_id: string; modalidade: Modalidade; de: string; ate: string }) =>
+      (await api.post<Data<EntradaEspera>>("utente/lista-espera", input)).data,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["utente", "lista-espera"] }),
+  });
+}
+
+export function useSairListaEspera() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete<void>(`utente/lista-espera/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["utente", "lista-espera"] }),
   });
 }

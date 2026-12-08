@@ -28,6 +28,8 @@ class MedicoResource extends JsonResource
             'aceita_teleconsulta' => $this->aceita_teleconsulta,
             'activo' => $this->activo,
             'tem_acesso' => $this->user_id !== null,
+            // A conta com sessão é a deste médico (o papel "medico" abre a agenda no próprio).
+            'sou_eu' => $this->user_id !== null && $this->user_id === $request->user()?->getAuthIdentifier(),
             'especialidades' => EspecialidadeResource::collection($this->whenLoaded('especialidades')),
         ];
     }

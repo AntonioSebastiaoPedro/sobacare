@@ -20,6 +20,13 @@ interface MarcacaoDirectory
     public function activasDoMedicoEntre(string $medicoId, CarbonImmutable $de, CarbonImmutable $ate): array;
 
     /**
+     * O mesmo, para todos os médicos da instituição (ex.: as afectadas por um encerramento).
+     *
+     * @return list<MarcacaoSummary>
+     */
+    public function activasDaInstituicaoEntre(string $instituicaoId, CarbonImmutable $de, CarbonImmutable $ate): array;
+
+    /**
      * @param  list<string>  $pacienteIds
      * @return list<MarcacaoSummary>
      */

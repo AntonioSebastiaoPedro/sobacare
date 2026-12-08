@@ -6,6 +6,7 @@ use Illuminate\Support\Collection;
 use Modules\CorpoClinico\Contracts\MedicoDirectory;
 use Modules\Instituicoes\Contracts\InstituicaoDirectory;
 use Modules\Marcacoes\Contracts\DTOs\MarcacaoSummary;
+use Modules\Marcacoes\Enums\EstadoMarcacao;
 use Modules\Marcacoes\Models\Marcacao;
 use Modules\Pacientes\Contracts\PacienteDirectory;
 
@@ -78,6 +79,9 @@ class MarcacaoApresentador
                 canceladaPor: $m->cancelada_por,
                 reagendadaDeId: $m->reagendada_de_id,
                 criadaEm: $m->created_at?->toIso8601String() ?? now()->toIso8601String(),
+                confirmarAte: $m->estado === EstadoMarcacao::Pendente
+                    ? PrazoConfirmacao::limite($m, $instituicoes[$m->instituicao_id]->prazoConfirmacaoHoras ?? 24)->toIso8601String()
+                    : null,
             );
         })->values()->all();
     }

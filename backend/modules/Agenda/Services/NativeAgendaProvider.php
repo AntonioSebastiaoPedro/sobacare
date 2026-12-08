@@ -13,8 +13,9 @@ use Modules\Agenda\Repositories\Contracts\BloqueioRepositoryInterface;
 use Modules\Agenda\Repositories\Contracts\HorarioRepositoryInterface;
 
 /**
- * Agenda nativa (Modo Standalone): as vagas saem dos horários semanais do médico, menos os bloqueios,
- * as consultas já marcadas (OcupacaoProvider) e o que já passou (com uma antecedência mínima).
+ * Agenda nativa (Modo Standalone): as vagas saem dos horários semanais do médico, menos os dias em que a
+ * instituição está fechada (feriados e encerramentos), os bloqueios, as consultas já marcadas
+ * (OcupacaoProvider) e o que já passou (com uma antecedência mínima).
  */
 class NativeAgendaProvider implements AgendaProvider
 {
@@ -25,6 +26,7 @@ class NativeAgendaProvider implements AgendaProvider
         private readonly HorarioRepositoryInterface $horarios,
         private readonly BloqueioRepositoryInterface $bloqueios,
         private readonly OcupacaoProvider $ocupacoes,
+        private readonly CalendarioService $calendario,
     ) {}
 
     public function vagas(string $medicoId, CarbonImmutable $de, CarbonImmutable $ate, ?string $modalidade = null): array
@@ -43,10 +45,15 @@ class NativeAgendaProvider implements AgendaProvider
             ))->all(),
             ...$this->ocupacoes->ocupados($medicoId, $de, $ate),
         ];
+        // Feriados nacionais (salvo se a instituição abrir) e dias em que a instituição fecha.
+        $fechados = $this->calendario->diasFechados($horarios->firstOrFail()->instituicao_id, $de, $ate);
         $minimo = CarbonImmutable::now()->addMinutes((int) config('sobacare.agenda.antecedencia_min', 60));
 
         $vagas = [];
         for ($dia = $de; $dia <= $ate; $dia = $dia->addDay()) {
+            if (isset($fechados[$dia->toDateString()])) {
+                continue;
+            }
             foreach ($horarios as $horario) {
                 if (! $this->valeNoDia($horario, $dia) || ($modalidade && ! $horario->modalidade->permite($modalidade))) {
                     continue;

@@ -116,3 +116,18 @@ it('a pesquisa pública só mostra médicos activos de instituições activas', 
     $this->getJson("/api/v1/medicos?especialidade_id={$cardio->id}&provincia=Benguela")->assertJsonCount(1, 'data');
     $this->getJson('/api/v1/medicos?provincia=Luanda')->assertJsonCount(0, 'data');
 });
+
+it('a pesquisa pública mostra o preço e a duração da consulta de cada especialidade', function () {
+    $c = cenarioConsulta();
+    EspecialidadeInstituicao::query()->where('instituicao_id', $c['instituicao']->id)->update(['preco' => 15000, 'duracao_consulta_min' => 20]);
+
+    $this->getJson("/api/v1/medicos/{$c['medico']->id}")
+        ->assertOk()
+        ->assertJsonPath('data.especialidades.0.nome', 'Cardiologia')
+        ->assertJsonPath('data.especialidades.0.preco', '15000.00')
+        ->assertJsonPath('data.especialidades.0.duracao_consulta_min', 20);
+
+    $this->getJson('/api/v1/medicos?especialidade_id='.$c['especialidade']->id)
+        ->assertOk()
+        ->assertJsonPath('data.0.especialidades.0.preco', '15000.00');
+});

@@ -30,7 +30,7 @@ export function BloqueioDialog({ medicoId, open, onOpenChange }: { medicoId: str
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Registar ausência</DialogTitle>
-          <DialogDescription>Férias, formação ou indisponibilidade. As consultas já marcadas não são canceladas automaticamente.</DialogDescription>
+          <DialogDescription>Férias, formação ou indisponibilidade. As consultas já marcadas nesse período não são canceladas, mas os pacientes são avisados.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Início" htmlFor="b-ini">

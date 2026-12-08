@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/shared/api/client";
-import type { Bloqueio, Horario, ModalidadeHorario, Vaga } from "./types";
+import type { Bloqueio, DiaCalendario, Horario, ModalidadeHorario, Vaga } from "./types";
 
 type Data<T> = { data: T };
 
@@ -70,5 +70,30 @@ export function useVagasInstituicao(medicoId: string | undefined, de: string, at
     queryFn: async () => (await api.get<Data<Vaga[]>>("instituicao/agenda/vagas", { medico_id: medicoId, de, ate })).data,
     enabled: !!medicoId,
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Feriados nacionais e excepções da instituição num ano. */
+export function useCalendario(ano: number) {
+  return useQuery({
+    queryKey: ["instituicao", "agenda", "calendario", ano],
+    queryFn: async () => (await api.get<Data<DiaCalendario[]>>("instituicao/agenda/calendario", { ano })).data,
+  });
+}
+
+export function useMarcarDia() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ dia, ...input }: { dia: string; tipo: "fecha" | "abre"; motivo?: string }) =>
+      (await api.put<Data<DiaCalendario>>(`instituicao/agenda/calendario/${dia}`, input)).data,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["instituicao", "agenda"] }),
+  });
+}
+
+export function useReporDia() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (dia: string) => api.delete<Data<DiaCalendario>>(`instituicao/agenda/calendario/${dia}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["instituicao", "agenda"] }),
   });
 }

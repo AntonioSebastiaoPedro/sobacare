@@ -40,5 +40,7 @@ readonly class MarcacaoSummary extends Dto
         public ?string $canceladaPor,
         public ?string $reagendadaDeId,
         public string $criadaEm,
+        /** Pendente: até quando a instituição pode confirmar (depois fica confirmada sozinha). */
+        public ?string $confirmarAte = null,
     ) {}
 }

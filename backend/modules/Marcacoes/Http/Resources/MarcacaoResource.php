@@ -33,6 +33,7 @@ class MarcacaoResource extends JsonResource
             'especialidade' => ['id' => $m->especialidadeId, 'nome' => $m->especialidadeNome, 'gabinete' => $m->gabinete],
             'paciente' => ['id' => $m->pacienteId, 'nome' => $m->pacienteNome, 'processo' => $m->pacienteProcesso, 'telefone' => $m->pacienteTelefone],
             'criada_em' => $m->criadaEm,
+            'confirmar_ate' => $m->confirmarAte,
         ];
     }
 }

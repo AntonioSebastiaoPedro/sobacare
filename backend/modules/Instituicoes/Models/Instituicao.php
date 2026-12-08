@@ -29,9 +29,11 @@ use Modules\Instituicoes\Enums\TipoInstituicao;
  * @property string|null $motivo_estado
  * @property Carbon|null $aprovada_em
  * @property string|null $aprovada_por
+ * @property bool $confirmacao_automatica
+ * @property int $prazo_confirmacao_horas
  */
 #[UseFactory(InstituicaoFactory::class)]
-#[Fillable(['nome', 'slug', 'tipo', 'nif', 'email', 'telefone', 'provincia', 'municipio', 'endereco', 'descricao', 'plano', 'modo_conectividade', 'estado', 'motivo_estado', 'aprovada_em', 'aprovada_por'])]
+#[Fillable(['nome', 'slug', 'tipo', 'nif', 'email', 'telefone', 'provincia', 'municipio', 'endereco', 'descricao', 'plano', 'modo_conectividade', 'estado', 'motivo_estado', 'aprovada_em', 'aprovada_por', 'confirmacao_automatica', 'prazo_confirmacao_horas'])]
 class Instituicao extends Model
 {
     /** @use HasFactory<InstituicaoFactory> */
@@ -47,6 +49,8 @@ class Instituicao extends Model
             'modo_conectividade' => ModoConectividade::class,
             'estado' => EstadoInstituicao::class,
             'aprovada_em' => 'datetime',
+            'confirmacao_automatica' => 'boolean',
+            'prazo_confirmacao_horas' => 'integer',
         ];
     }
 

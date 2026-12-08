@@ -25,4 +25,12 @@ interface OfertaRepositoryInterface extends RepositoryInterface
      * @return list<string> as que estão activas na instituição
      */
     public function filtrarActivas(string $instituicaoId, array $especialidadeIds): array;
+
+    /**
+     * Especialidades activas oferecidas por estas instituições (preço e duração para os utentes).
+     *
+     * @param  list<string>  $instituicaoIds
+     * @return Collection<int, EspecialidadeInstituicao>
+     */
+    public function activasDasInstituicoes(array $instituicaoIds): Collection;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { applyApiErrors } from "@/shared/api/forms";
@@ -13,8 +14,9 @@ import { PROVINCIAS, formatarData } from "@/shared/lib/angola";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
+import { Switch } from "@/shared/ui/switch";
 import { Textarea } from "@/shared/ui/textarea";
-import { useActualizarPerfil, usePerfilInstituicao } from "../api";
+import { useActualizarPerfil, useActualizarRegrasMarcacao, usePerfilInstituicao } from "../api";
 import { useTenant } from "../components/tenant-provider";
 import { perfilSchema, type PerfilInput } from "../schemas";
 import { PLANOS, type Instituicao } from "../types";
@@ -102,6 +104,8 @@ function Conteudo({ perfil }: { perfil: Instituicao }) {
           </form>
         </CardContent>
       </Card>
+      <div className="space-y-6">
+      <RegrasMarcacao perfil={perfil} podeAlterar={isAdmin} />
       <Card className="h-fit">
         <CardHeader>
           <CardTitle>Contrato SobaCare</CardTitle>
@@ -126,6 +130,63 @@ function Conteudo({ perfil }: { perfil: Instituicao }) {
           <p className="mt-4 text-xs text-muted-foreground">Para mudar de plano ou de modo de conectividade, contacte o seu gestor SobaCare.</p>
         </CardContent>
       </Card>
+      </div>
     </div>
+  );
+}
+
+const PRAZOS = [2, 4, 8, 12, 24, 48];
+
+/** Como tratar as marcações que os utentes fazem no portal: confirmação automática ou prazo para confirmar. */
+function RegrasMarcacao({ perfil, podeAlterar }: { perfil: Instituicao; podeAlterar: boolean }) {
+  const guardar = useActualizarRegrasMarcacao();
+  const [automatica, setAutomatica] = useState(perfil.confirmacao_automatica);
+  const [prazo, setPrazo] = useState(perfil.prazo_confirmacao_horas);
+  const alterado = automatica !== perfil.confirmacao_automatica || prazo !== perfil.prazo_confirmacao_horas;
+
+  return (
+    <Card className="h-fit">
+      <CardHeader>
+        <CardTitle>Marcações do portal</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <label className="flex items-start gap-3 text-sm">
+          <Switch checked={automatica} disabled={!podeAlterar} onCheckedChange={setAutomatica} className="mt-0.5" />
+          <span>
+            <span className="font-medium">Confirmar automaticamente</span>
+            <span className="block text-muted-foreground">As consultas marcadas pelos utentes ficam logo confirmadas, sem passar pela recepção.</span>
+          </span>
+        </label>
+        {!automatica ? (
+          <Field
+            label="Prazo para confirmar"
+            htmlFor="r-prazo"
+            hint="Se a recepção não confirmar a tempo, a consulta fica confirmada sozinha e o paciente é avisado. O prazo acaba sempre antes da consulta."
+          >
+            <NativeSelect id="r-prazo" value={prazo} disabled={!podeAlterar} onChange={(e) => setPrazo(Number(e.target.value))}>
+              {PRAZOS.map((h) => (
+                <option key={h} value={h}>
+                  {h} horas
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+        ) : null}
+        {podeAlterar ? (
+          <Button
+            size="sm"
+            disabled={!alterado || guardar.isPending}
+            onClick={() =>
+              guardar.mutate(
+                { confirmacao_automatica: automatica, prazo_confirmacao_horas: prazo },
+                { onSuccess: () => toast.success("Regras de marcação guardadas."), onError: (e) => toast.error(e.message) },
+              )
+            }
+          >
+            Guardar
+          </Button>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }

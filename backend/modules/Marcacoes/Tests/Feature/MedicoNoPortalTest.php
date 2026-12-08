@@ -68,3 +68,15 @@ it('filtra por paciente e devolve a última consulta de cada um', function () {
 
     expect($id)->not->toBeNull();
 });
+
+it('a lista de médicos indica qual é o do próprio utilizador (agenda do médico abre no próprio)', function () {
+    $conta = User::factory()->staff()->create();
+    Membro::query()->create(['instituicao_id' => $this->c['instituicao']->id, 'user_id' => $conta->id, 'papel' => 'medico']);
+    $this->c['medico']->update(['user_id' => $conta->id]);
+    $outro = Medico::factory()->create(['instituicao_id' => $this->c['instituicao']->id, 'unidade_id' => $this->c['unidade']->id]);
+
+    $medicos = collect($this->actingAs($conta)->getJson('/api/v1/instituicao/medicos')->assertOk()->json('data'))->keyBy('id');
+
+    expect($medicos[$this->c['medico']->id]['sou_eu'])->toBeTrue()
+        ->and($medicos[$outro->id]['sou_eu'])->toBeFalse();
+});

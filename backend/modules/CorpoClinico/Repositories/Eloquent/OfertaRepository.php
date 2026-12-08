@@ -61,4 +61,12 @@ class OfertaRepository extends BaseRepository implements OfertaRepositoryInterfa
             ->pluck('especialidade_id')
             ->all();
     }
+
+    public function activasDasInstituicoes(array $instituicaoIds): Collection
+    {
+        return $this->query()->withoutGlobalScopes()
+            ->whereIn('instituicao_id', $instituicaoIds)
+            ->where('activa', true)
+            ->get(['instituicao_id', 'especialidade_id', 'preco', 'duracao_consulta_min']);
+    }
 }

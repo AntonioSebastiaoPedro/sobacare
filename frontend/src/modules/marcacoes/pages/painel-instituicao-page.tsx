@@ -48,6 +48,11 @@ export function PainelInstituicaoPage() {
                     <p className="text-muted-foreground">
                       {new Date(m.inicio).toLocaleString("pt-AO", { timeZone: "Africa/Luanda", dateStyle: "short", timeStyle: "short" })} · {m.medico.nome}
                     </p>
+                    {m.confirmar_ate ? (
+                      <p className="text-xs text-amber-700">
+                        Confirma sozinha a {new Date(m.confirmar_ate).toLocaleString("pt-AO", { timeZone: "Africa/Luanda", dateStyle: "short", timeStyle: "short" })}
+                      </p>
+                    ) : null}
                   </div>
                   <StatusBadge tom="warning">Pendente</StatusBadge>
                 </div>

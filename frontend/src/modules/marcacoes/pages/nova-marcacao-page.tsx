@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useCatalogoEspecialidades, useMedicoPublico, usePesquisaMedicos } from "@/modules/corpo-clinico/api";
-import type { MedicoPublico } from "@/modules/corpo-clinico/types";
+import { precoConsulta, type MedicoPublico } from "@/modules/corpo-clinico/types";
 import { useMeusPacientes } from "@/modules/pacientes/api";
 import { ApiError } from "@/shared/api/client";
 import { EmptyState } from "@/shared/components/empty-state";
@@ -20,6 +20,7 @@ import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Textarea } from "@/shared/ui/textarea";
 import { useMarcar } from "../api";
+import { InscreverListaEspera } from "../components/lista-espera";
 import { formatarConsulta, VagaPicker } from "../components/vaga-picker";
 import type { Marcacao, Modalidade } from "../types";
 
@@ -87,10 +88,12 @@ export function NovaMarcacaoPage() {
       <Card className="mx-auto max-w-xl">
         <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
           <CheckCircle2 className="size-12 text-success" />
-          <h1 className="text-2xl font-bold">Pedido de consulta enviado</h1>
+          <h1 className="text-2xl font-bold">{feita.estado === "confirmada" ? "Consulta marcada" : "Pedido de consulta enviado"}</h1>
           <p className="text-muted-foreground">
-            {feita.especialidade.nome} com {feita.medico.nome}, {formatarConsulta(feita.inicio)}. A instituição vai confirmar e receberá a confirmação por
-            WhatsApp, SMS ou e-mail.
+            {feita.especialidade.nome} com {feita.medico.nome}, {formatarConsulta(feita.inicio)}.{" "}
+            {feita.estado === "confirmada"
+              ? "A consulta está confirmada; vai receber os detalhes por WhatsApp, SMS ou e-mail."
+              : "A instituição vai confirmar e receberá a confirmação por WhatsApp, SMS ou e-mail."}
           </p>
           <p className="text-sm">
             Código: <strong>{feita.codigo}</strong>
@@ -178,6 +181,7 @@ export function NovaMarcacaoPage() {
                 >
                   <p className="font-semibold">{m.nome}</p>
                   <p className="text-sm text-muted-foreground">{m.especialidades.map((e) => e.nome).join(", ")}</p>
+                  {precoConsulta(m, especialidadeId) ? <p className="mt-1 text-sm font-semibold">{precoConsulta(m, especialidadeId)}</p> : null}
                   <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
                     <MapPin className="size-3" /> {m.instituicao?.nome}
                     {m.unidade ? ` – ${m.unidade.nome}` : ""}
@@ -194,7 +198,12 @@ export function NovaMarcacaoPage() {
         </Passo>
 
         <Passo numero={3} titulo="Data e hora" activo={!!medico}>
-          {medico ? <VagaPicker medicoId={medico.id} modalidade={modalidade} value={inicio} onChange={setInicio} /> : null}
+          {medico ? (
+            <div className="space-y-4">
+              <VagaPicker medicoId={medico.id} modalidade={modalidade} value={inicio} onChange={setInicio} />
+              {paciente && especialidadeId ? <InscreverListaEspera pacienteId={paciente} medicoId={medico.id} especialidadeId={especialidadeId} modalidade={modalidade} /> : null}
+            </div>
+          ) : null}
         </Passo>
 
         <Passo numero={4} titulo="Confirmar" activo={!!inicio}>
@@ -204,6 +213,12 @@ export function NovaMarcacaoPage() {
                 <strong>{especialidades.find((e) => e.id === especialidadeId)?.nome}</strong> com <strong>{medico.nome}</strong> —{" "}
                 {formatarConsulta(inicio)} ({modalidade === "teleconsulta" ? "teleconsulta" : `${medico.instituicao?.nome}${medico.unidade ? `, ${medico.unidade.nome}` : ""}`})
               </p>
+              {precoConsulta(medico, especialidadeId) ? (
+                <p className="text-sm text-muted-foreground">
+                  Preço indicado pela instituição: <strong className="text-foreground">{precoConsulta(medico, especialidadeId)}</strong>. O pagamento é feito na
+                  instituição, não na SobaCare.
+                </p>
+              ) : null}
               <Field label="Motivo da consulta (opcional, visível para a instituição)" htmlFor="nm-obs">
                 <Textarea id="nm-obs" rows={2} maxLength={500} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} />
               </Field>

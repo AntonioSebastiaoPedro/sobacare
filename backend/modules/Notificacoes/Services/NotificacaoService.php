@@ -33,23 +33,57 @@ class NotificacaoService
     public function notificarMarcacao(TipoNotificacao $tipo, MarcacaoSummary $marcacao, ?string $inicioAnterior = null): void
     {
         $mensagem = $this->mensagens->para($tipo, $marcacao, $inicioAnterior);
-        $preferencias = $this->preferencias($marcacao->contaUserId);
-
-        $destinos = [];
-        if ($marcacao->pacienteTelefone) {
-            if ($preferencias['whatsapp'] ?? true) {
-                $destinos['whatsapp'] = $marcacao->pacienteTelefone;
-            } elseif ($preferencias['sms'] ?? true) {
-                $destinos['sms'] = $marcacao->pacienteTelefone;
-            }
-        }
-        if ($marcacao->pacienteEmail && ($preferencias['email'] ?? true)) {
-            $destinos['email'] = $marcacao->pacienteEmail;
-        }
+        $destinos = $this->destinos($this->preferencias($marcacao->contaUserId), $marcacao->pacienteTelefone, $marcacao->pacienteEmail);
 
         foreach ($destinos as $canal => $destino) {
-            $this->enviar($canal, $destino, $mensagem, $tipo, $marcacao);
+            $this->enviar($canal, $destino, $mensagem, $tipo->value, $marcacao->id, $marcacao->contaUserId);
         }
+    }
+
+    /**
+     * Vagou um horário com um médico por que a pessoa espera: avisa pela conta que se inscreveu, pelos canais
+     * das suas preferências. Cada vaga é avisada uma só vez a cada inscrição.
+     *
+     * @param  array{entradaId: string, pacienteId: string, pacienteNome: string, medicoId: string, medicoNome: string, especialidadeId: string, especialidadeNome: string, instituicaoNome: string, modalidade: string, inicio: string}  $vaga
+     */
+    public function avisarVagaLibertada(string $contaUserId, array $vaga): void
+    {
+        $conta = $this->users->find($contaUserId);
+        if ($conta === null || ! $conta->activo) {
+            return;
+        }
+
+        $mensagem = $this->mensagens->vagaLibertada($vaga);
+        $referencia = $vaga['entradaId'];
+        // O horário entra no tipo: a mesma inscrição pode ser avisada de outras vagas, mas nunca duas vezes da mesma.
+        $tipo = TipoNotificacao::VagaLibertada->value.':'.substr($vaga['inicio'], 0, 16);
+
+        foreach ($this->destinos($conta->preferenciasNotificacao, $conta->telefone, $conta->email) as $canal => $destino) {
+            $this->enviar($canal, $destino, $mensagem, $tipo, $referencia, $conta->id);
+        }
+    }
+
+    /**
+     * WhatsApp primário; SMS só se o WhatsApp estiver desligado; e-mail complementar.
+     *
+     * @param  array<string, bool>  $preferencias
+     * @return array<string, string> canal => destino
+     */
+    private function destinos(array $preferencias, ?string $telefone, ?string $email): array
+    {
+        $destinos = [];
+        if ($telefone) {
+            if ($preferencias['whatsapp'] ?? true) {
+                $destinos['whatsapp'] = $telefone;
+            } elseif ($preferencias['sms'] ?? true) {
+                $destinos['sms'] = $telefone;
+            }
+        }
+        if ($email && ($preferencias['email'] ?? true)) {
+            $destinos['email'] = $email;
+        }
+
+        return $destinos;
     }
 
     /** Resposta da equipa SobaCare a um ticket: só por e-mail (complementar). */
@@ -135,9 +169,9 @@ class NotificacaoService
         return strtok($conta->nome, ' ') ?: $conta->nome;
     }
 
-    private function enviar(string $canal, string $destino, Mensagem $mensagem, TipoNotificacao $tipo, MarcacaoSummary $marcacao): void
+    private function enviar(string $canal, string $destino, Mensagem $mensagem, string $tipo, string $referenciaId, ?string $userId): void
     {
-        if ($this->registo->jaEnviada($marcacao->id, $tipo->value, $canal)) {
+        if ($this->registo->jaEnviada($referenciaId, $tipo, $canal)) {
             return;
         }
 
@@ -147,17 +181,17 @@ class NotificacaoService
             $erro = null;
         } catch (Throwable $e) {
             // Um canal em baixo não impede os outros; fica registado para o suporte.
-            Log::warning("Falha ao enviar {$tipo->value} por {$canal}: {$e->getMessage()}");
+            Log::warning("Falha ao enviar {$tipo} por {$canal}: {$e->getMessage()}");
             $estado = 'falhou';
             $erro = mb_substr($e->getMessage(), 0, 250);
         }
 
         $this->registo->create([
-            'user_id' => $marcacao->contaUserId,
+            'user_id' => $userId,
             'canal' => $canal,
             'destino' => $destino,
-            'tipo' => $tipo->value,
-            'referencia_id' => $marcacao->id,
+            'tipo' => $tipo,
+            'referencia_id' => $referenciaId,
             'estado' => $estado,
             'erro' => $erro,
         ]);

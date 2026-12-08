@@ -2,7 +2,7 @@
 
 import { addDays, format, startOfWeek } from "date-fns";
 import { pt } from "date-fns/locale";
-import { CalendarDays, ChevronLeft, ChevronRight, Video } from "lucide-react";
+import { CalendarDays, CalendarOff, ChevronLeft, ChevronRight, Video } from "lucide-react";
 import { useState } from "react";
 import { useMedicos } from "@/modules/corpo-clinico/api";
 import { useTenant } from "@/modules/instituicoes/components/tenant-provider";
@@ -17,7 +17,8 @@ import { PageHeader } from "@/shared/components/page-header";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
-import { useVagasInstituicao } from "../api";
+import { useCalendario, useVagasInstituicao } from "../api";
+import { CalendarioDialog } from "../components/calendario-dialog";
 import type { Vaga } from "../types";
 
 const iso = (d: Date) => format(d, "yyyy-MM-dd");
@@ -33,16 +34,24 @@ const tonsConsulta: Record<string, string> = {
 
 /** Agenda da recepção: consultas marcadas e vagas livres do médico, semana a semana. */
 export function AgendaPage() {
-  const { papel } = useTenant();
-  const { data: medicos } = useMedicos({ activo: true });
+  const { papel, isAdmin } = useTenant();
+  const { data: todos } = useMedicos({ activo: true });
+  // Um médico com acesso ao portal só vê a sua agenda (as consultas dos outros já lhe são negadas pela API).
+  const proprios = todos?.data.filter((m) => m.sou_eu) ?? [];
+  const medicos = papel === "medico" && proprios.length > 0 ? proprios : (todos?.data ?? []);
   const [medicoEscolhido, setMedicoId] = useState<string>("");
   const [semana, setSemana] = useState(() => startOfWeek(new Date(), { weekStartsOn: 1 }));
-  const medicoId = medicoEscolhido || medicos?.data[0]?.id || "";
+  const medicoId = medicoEscolhido || (proprios[0] ?? medicos[0])?.id || "";
   const dias = Array.from({ length: 7 }, (_, i) => addDays(semana, i));
   const { data: vagas, isFetching } = useVagasInstituicao(medicoId || undefined, iso(dias[0]), iso(dias[6]));
   const { data: marcacoes } = useMarcacoesInstituicao({ medico_id: medicoId || undefined, de: iso(dias[0]), ate: iso(dias[6]) }, !!medicoId);
   const [marcar, setMarcar] = useState<Vaga | null>(null);
   const [detalhe, setDetalhe] = useState<Marcacao | null>(null);
+  const [calendarioAberto, setCalendarioAberto] = useState(false);
+  // Feriados e encerramentos da semana (uma semana pode atravessar dois anos).
+  const { data: calInicio } = useCalendario(dias[0].getFullYear());
+  const { data: calFim } = useCalendario(dias[6].getFullYear());
+  const diaEspecial = (dia: Date) => [...(calInicio ?? []), ...(calFim ?? [])].find((d) => d.dia === iso(dia) && d.fechado);
   const podeMarcar = papel !== "medico";
 
   const itensDoDia = (dia: Date): Item[] =>
@@ -55,11 +64,20 @@ export function AgendaPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Principal" title="Agenda e Calendário" description="Consultas marcadas e vagas livres de cada médico. Clique numa vaga para marcar." />
+      <PageHeader
+        eyebrow="Principal"
+        title="Agenda e Calendário"
+        description="Consultas marcadas e vagas livres de cada médico. Clique numa vaga para marcar."
+        actions={
+          <Button variant="outline" onClick={() => setCalendarioAberto(true)}>
+            <CalendarOff className="size-4" /> Feriados e encerramentos
+          </Button>
+        }
+      />
       <Card className="mb-6 py-0">
         <CardContent className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
-          <NativeSelect className="md:w-80" value={medicoId} onChange={(e) => setMedicoId(e.target.value)}>
-            {(medicos?.data ?? []).map((m) => (
+          <NativeSelect className="md:w-80" value={medicoId} disabled={medicos.length < 2} onChange={(e) => setMedicoId(e.target.value)}>
+            {medicos.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.nome} — {m.especialidades.map((e) => e.nome).join(", ")}
               </option>
@@ -98,11 +116,13 @@ export function AgendaPage() {
         <div className={cn("grid gap-3 md:grid-cols-4 xl:grid-cols-7", isFetching && "opacity-60")}>
           {dias.map((dia) => {
             const itens = itensDoDia(dia);
+            const especial = diaEspecial(dia);
             return (
               <Card key={iso(dia)} className="gap-0 py-0">
                 <div className="border-b px-3 py-2">
                   <p className="text-xs font-semibold uppercase text-muted-foreground">{format(dia, "EEEE", { locale: pt })}</p>
                   <p className="text-lg font-bold">{format(dia, "d MMM", { locale: pt })}</p>
+                  {especial ? <p className="text-xs font-medium text-amber-700">{especial.feriado ?? especial.motivo ?? "Encerrado"}</p> : null}
                 </div>
                 <CardContent className="space-y-1.5 p-3">
                   {itens.length === 0 ? (
@@ -145,6 +165,7 @@ export function AgendaPage() {
         />
       ) : null}
       {detalhe ? <MarcacaoDetalhes marcacao={detalhe} onClose={() => setDetalhe(null)} /> : null}
+      {calendarioAberto ? <CalendarioDialog podeAlterar={isAdmin} open onOpenChange={setCalendarioAberto} /> : null}
     </>
   );
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useDarAcessoMedico, useMedico } from "@/modules/corpo-clinico/api";
+import { useDarAcessoMedico, useMedico, useOfertas } from "@/modules/corpo-clinico/api";
 import { ConfirmDialog } from "@/shared/components/confirm-dialog";
 import { Input } from "@/shared/ui/input";
 import { MedicoDialog } from "@/modules/corpo-clinico/components/medico-dialog";
@@ -29,6 +29,7 @@ export function EscalaMedicoPage() {
   const { data: horarios = [] } = useHorarios(id);
   const { data: bloqueios = [] } = useBloqueios(id);
   const { data: unidades = [] } = useUnidades();
+  const { data: ofertas = [] } = useOfertas();
   const removerHorario = useRemoverHorario();
   const removerBloqueio = useRemoverBloqueio();
   const [fichaAberta, setFichaAberta] = useState(false);
@@ -38,6 +39,10 @@ export function EscalaMedicoPage() {
   const darAcesso = useDarAcessoMedico();
 
   if (isPending || !medico) return <TableSkeleton />;
+
+  // A duração da consulta vem da especialidade do médico (a primeira, se tiver várias).
+  const ofertaDoMedico = medico.especialidades.map((e) => ofertas.find((o) => o.especialidade.id === e.id)).find((o) => o !== undefined);
+  const duracaoSugerida = ofertaDoMedico ? { minutos: ofertaDoMedico.duracao_consulta_min, especialidade: ofertaDoMedico.especialidade.nome } : null;
 
   const nomeUnidade = (uid: string | null) => (uid ? (unidades.find((u) => u.id === uid)?.nome ?? "—") : "Remoto");
 
@@ -170,6 +175,7 @@ export function EscalaMedicoPage() {
           aceitaTeleconsulta={medico.aceita_teleconsulta}
           horario={turno.horario}
           diaInicial={turno.dia}
+          duracaoSugerida={duracaoSugerida}
           open
           onOpenChange={(o) => !o && setTurno(null)}
         />

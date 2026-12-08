@@ -17,5 +17,9 @@ readonly class InstituicaoSummary extends Dto
         public string $plano,
         public string $modoConectividade,
         public string $estado,
+        /** Marcações do portal ficam logo confirmadas. */
+        public bool $confirmacaoAutomatica = false,
+        /** Horas que a instituição tem para confirmar uma marcação do portal antes de ficar confirmada sozinha. */
+        public int $prazoConfirmacaoHoras = 24,
     ) {}
 }

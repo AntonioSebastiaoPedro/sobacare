@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useState } from "react";
 import { useCatalogoEspecialidades, usePesquisaMedicos } from "@/modules/corpo-clinico/api";
+import { precoConsulta } from "@/modules/corpo-clinico/types";
 import { useInstituicoesPublicas } from "@/modules/instituicoes/api";
 import { EmptyState } from "@/shared/components/empty-state";
 import { TableSkeleton } from "@/shared/components/loading";
@@ -90,6 +91,7 @@ export function PesquisaPage() {
                         {m.nome}
                       </Link>
                       <p className="text-sm text-primary">{m.especialidades.map((e) => e.nome).join(" · ")}</p>
+                      {precoConsulta(m, especialidade) ? <p className="text-sm font-semibold">Consulta: {precoConsulta(m, especialidade)}</p> : null}
                       <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
                         <MapPin className="size-3.5" /> {m.instituicao?.nome}
                         {m.unidade ? ` – ${m.unidade.nome}` : ""}

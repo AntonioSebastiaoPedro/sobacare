@@ -120,6 +120,8 @@ class InstituicaoDirectoryService implements InstituicaoDirectory
             plano: $i->plano->value,
             modoConectividade: $i->modo_conectividade->value,
             estado: $i->estado->value,
+            confirmacaoAutomatica: (bool) $i->confirmacao_automatica,
+            prazoConfirmacaoHoras: (int) $i->prazo_confirmacao_horas,
         );
     }
 

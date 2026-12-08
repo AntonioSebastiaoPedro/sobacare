@@ -3,6 +3,7 @@
 namespace Modules\Notificacoes\Services;
 
 use Carbon\CarbonImmutable;
+use LogicException;
 use Modules\Marcacoes\Contracts\DTOs\MarcacaoSummary;
 use Modules\Notificacoes\DTOs\Mensagem;
 use Modules\Notificacoes\Enums\TipoNotificacao;
@@ -61,7 +62,45 @@ class MensagensDeMarcacao
                 "SobaCare: {$m->medicoNome} não estará disponível na sua consulta de {$quando} ({$m->codigo}). A instituição vai contactá-lo; pode também reagendar no portal.",
                 'Reagendar a consulta', $url,
             ),
+            TipoNotificacao::InstituicaoEncerrada => new Mensagem(
+                "Alteração na sua consulta de {$quando}", "Olá, {$nome}",
+                [
+                    "{$m->instituicaoNome} vai estar encerrada no dia da sua consulta.",
+                    ...$detalhes,
+                    'A instituição vai contactá-lo para combinar um novo horário. Se preferir, pode reagendar ou cancelar já no portal.',
+                ],
+                "SobaCare: {$m->instituicaoNome} estará encerrada no dia da sua consulta de {$quando} ({$m->codigo}). Pode reagendar no portal.",
+                'Reagendar a consulta', $url,
+            ),
+            // Não é sobre uma marcação existente: tem a sua própria mensagem.
+            TipoNotificacao::VagaLibertada => throw new LogicException('Use vagaLibertada() para os avisos da lista de espera.'),
         };
+    }
+
+    /**
+     * Aviso da lista de espera: vagou um horário; quem marcar primeiro fica com ele.
+     *
+     * @param  array{pacienteId: string, pacienteNome: string, medicoId: string, medicoNome: string, especialidadeId: string, especialidadeNome: string, instituicaoNome: string, modalidade: string, inicio: string}  $vaga
+     */
+    public function vagaLibertada(array $vaga): Mensagem
+    {
+        $quando = $this->quando($vaga['inicio']);
+        $url = rtrim((string) config('sobacare.frontend_url'), '/').'/utente/consultas/nova?'.http_build_query([
+            'paciente' => $vaga['pacienteId'], 'medico' => $vaga['medicoId'], 'especialidade' => $vaga['especialidadeId'],
+            'inicio' => $vaga['inicio'], 'modalidade' => $vaga['modalidade'],
+        ]);
+
+        return new Mensagem(
+            "Vagou um horário: {$vaga['especialidadeNome']}, {$quando}", 'Olá',
+            [
+                "Ficou livre um horário com {$vaga['medicoNome']} ({$vaga['especialidadeNome']}, {$vaga['instituicaoNome']}) para {$vaga['pacienteNome']}.",
+                "Data: {$quando}.",
+                'Avisámos todas as pessoas em lista de espera: quem marcar primeiro fica com a vaga.',
+            ],
+            "SobaCare: vagou um horário com {$vaga['medicoNome']} ({$vaga['especialidadeNome']}) {$quando}. Marque já no portal: quem marcar primeiro fica com a vaga.",
+            'Marcar este horário', $url,
+            'Recebe esta mensagem porque está na lista de espera deste médico. Pode sair da lista em Consultas.',
+        );
     }
 
     private function quando(string $iso): string

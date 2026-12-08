@@ -23,6 +23,10 @@ export interface Instituicao {
   estado: EstadoInstituicao;
   motivo_estado: string | null;
   aprovada_em: string | null;
+  /** Marcações do portal ficam logo confirmadas. */
+  confirmacao_automatica: boolean;
+  /** Horas para confirmar uma marcação do portal antes de ficar confirmada sozinha. */
+  prazo_confirmacao_horas: number;
   unidades_count?: number;
   criada_em: string | null;
 }

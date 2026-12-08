@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { applyApiErrors } from "@/shared/api/forms";
@@ -14,6 +14,7 @@ import { registoSchema, type RegistoInput } from "../schemas";
 
 export function RegistoForm() {
   const router = useRouter();
+  const next = useSearchParams().get("next");
   const registo = useRegisto();
   const form = useForm<RegistoInput>({
     resolver: zodResolver(registoSchema),
@@ -24,7 +25,8 @@ export function RegistoForm() {
 
   const onSubmit = form.handleSubmit((values) =>
     registo.mutate(values, {
-      onSuccess: () => router.replace("/utente/dashboard"),
+      // Quem veio do "Marcar" da pesquisa pública volta ao assistente já preenchido.
+      onSuccess: () => router.replace(next?.startsWith("/utente/") ? next : "/utente/dashboard"),
       onError: (error) => applyApiErrors(error, form.setError),
     }),
   );

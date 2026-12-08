@@ -55,3 +55,13 @@ export function EntrarForm() {
     </form>
   );
 }
+
+/** "Criar conta" a partir da entrada mantém o destino (ex.: marcação iniciada na pesquisa pública). */
+export function LinkRegisto() {
+  const next = useSearchParams().get("next");
+  return (
+    <Link href={next ? `/registo?next=${encodeURIComponent(next)}` : "/registo"} className="font-medium text-primary hover:underline">
+      Criar conta de utente
+    </Link>
+  );
+}

@@ -51,6 +51,28 @@ class PacienteRepository extends BaseRepository implements PacienteRepositoryInt
         return $this->query()->where('bi', $bi)->first();
     }
 
+    public function biEmUso(string $bi, ?string $exceptoId): bool
+    {
+        return $this->query()->withTrashed()->where('bi', $bi)->when($exceptoId, fn (Builder $q, string $id) => $q->whereKeyNot($id))->exists();
+    }
+
+    public function dependenteDaConta(string $userId, string $pacienteId): ?Paciente
+    {
+        $titular = $this->titularDoUtilizador($userId);
+
+        return $titular ? $this->query()->where('titular_id', $titular->id)->find($pacienteId) : null;
+    }
+
+    public function todasDaConta(string $userId): Collection
+    {
+        $titular = $this->titularDoUtilizador($userId);
+        if ($titular === null) {
+            return new Collection;
+        }
+
+        return $this->query()->withTrashed()->where(fn (Builder $q) => $q->whereKey($titular->id)->orWhere('titular_id', $titular->id))->get();
+    }
+
     public function daInstituicao(string $instituicaoId, ?string $pesquisa, ?int $perPage): LengthAwarePaginator
     {
         return $this->query()
@@ -81,6 +103,6 @@ class PacienteRepository extends BaseRepository implements PacienteRepositoryInt
 
     public function findMany(array $ids): Collection
     {
-        return $this->query()->with('titular')->whereIn('id', $ids)->get();
+        return $this->query()->withTrashed()->with('titular')->whereIn('id', $ids)->get();
     }
 }

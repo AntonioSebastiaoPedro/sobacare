@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { EntrarForm } from "@/modules/identidade/components/entrar-form";
+import { EntrarForm, LinkRegisto } from "@/modules/identidade/components/entrar-form";
 
 export const metadata: Metadata = { title: "Entrar" };
 
@@ -17,9 +17,9 @@ export default function EntrarPage() {
       </Suspense>
       <p className="text-center text-sm text-muted-foreground">
         Ainda não tem conta?{" "}
-        <Link href="/registo" className="font-medium text-primary hover:underline">
-          Criar conta de utente
-        </Link>
+        <Suspense fallback={<Link href="/registo" className="font-medium text-primary hover:underline">Criar conta de utente</Link>}>
+          <LinkRegisto />
+        </Suspense>
       </p>
     </div>
   );

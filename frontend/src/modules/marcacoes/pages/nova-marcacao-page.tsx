@@ -2,8 +2,9 @@
 
 import { CheckCircle2, MapPin, Stethoscope, Video } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { usePesquisaMedicos, useCatalogoEspecialidades } from "@/modules/corpo-clinico/api";
+import { useCatalogoEspecialidades, useMedicoPublico, usePesquisaMedicos } from "@/modules/corpo-clinico/api";
 import type { MedicoPublico } from "@/modules/corpo-clinico/types";
 import { useMeusPacientes } from "@/modules/pacientes/api";
 import { ApiError } from "@/shared/api/client";
@@ -35,14 +36,19 @@ function Passo({ numero, titulo, children, activo = true }: { numero: number; ti
 }
 
 export function NovaMarcacaoPage() {
+  // Vindo da pesquisa pública ou da Família: ?paciente=&medico=&especialidade=&inicio=&modalidade=
+  const params = useSearchParams();
   const { data: pacientes } = useMeusPacientes();
   const { data: especialidades = [] } = useCatalogoEspecialidades();
-  const [pacienteId, setPacienteId] = useState("");
-  const [especialidadeId, setEspecialidadeId] = useState("");
-  const [modalidade, setModalidade] = useState<Modalidade>("presencial");
+  const [pacienteId, setPacienteId] = useState(params.get("paciente") ?? "");
+  const [especialidadeId, setEspecialidadeId] = useState(params.get("especialidade") ?? "");
+  const [modalidade, setModalidade] = useState<Modalidade>(params.get("modalidade") === "teleconsulta" ? "teleconsulta" : "presencial");
   const [provincia, setProvincia] = useState("");
-  const [medico, setMedico] = useState<MedicoPublico | null>(null);
-  const [inicio, setInicio] = useState<string | null>(null);
+  const [medicoEscolhido, setMedico] = useState<MedicoPublico | null>(null);
+  const [usarMedicoDaUrl, setUsarMedicoDaUrl] = useState(true);
+  const { data: medicoDaUrl } = useMedicoPublico(params.get("medico"));
+  const medico = medicoEscolhido ?? (usarMedicoDaUrl ? (medicoDaUrl ?? null) : null);
+  const [inicio, setInicio] = useState<string | null>(params.get("inicio"));
   const [observacoes, setObservacoes] = useState("");
   // Uma chave por tentativa: repetir o clique (ou a rede repetir o pedido) não cria duas marcações.
   const [chave, setChave] = useState(() => crypto.randomUUID());
@@ -120,6 +126,7 @@ export function NovaMarcacaoPage() {
                 onChange={(e) => {
                   setEspecialidadeId(e.target.value);
                   setMedico(null);
+                  setUsarMedicoDaUrl(false);
                   setInicio(null);
                 }}
               >

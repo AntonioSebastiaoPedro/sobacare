@@ -6,6 +6,7 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Modules\Identidade\DTOs\PerfilData;
+use Modules\Identidade\Events\PerfilActualizado;
 use Modules\Identidade\Models\User;
 use Modules\Identidade\Repositories\Contracts\UserRepositoryInterface;
 use Modules\Shared\Contracts\PersonalDataExporter;
@@ -19,13 +20,16 @@ class ContaService
 
     public function actualizarPerfil(User $user, PerfilData $data): User
     {
-        /** @var User */
-        return $this->users->update($user, [
+        /** @var User $user */
+        $user = $this->users->update($user, [
             'nome' => $data->nome,
             'email' => mb_strtolower($data->email),
             'telefone' => $data->telefone,
             'idioma' => $data->idioma ?? $user->idioma,
         ]);
+        PerfilActualizado::dispatch($user->id, $user->nome, $user->email, $user->telefone);
+
+        return $user;
     }
 
     public function alterarSenha(User $user, string $senhaActual, string $novaSenha): void

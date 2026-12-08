@@ -89,3 +89,42 @@ export function useAlterarEstadoUtilizador() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "utilizadores"] }),
   });
 }
+
+// ---------- Conta (definições) ----------
+
+export function useActualizarPerfil() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { nome: string; email: string; telefone?: string | null }) => (await api.put<{ data: User }>("conta/perfil", input)).data,
+    onSuccess: (user) => {
+      qc.setQueryData(identidadeKeys.eu, user);
+      qc.invalidateQueries({ queryKey: ["utente"] });
+    },
+  });
+}
+
+export function useAlterarSenha() {
+  return useMutation({
+    mutationFn: (input: { senha_actual: string; password: string; password_confirmation: string }) => api.put<void>("conta/senha", input),
+  });
+}
+
+export function usePreferenciasNotificacao() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: Partial<Record<"whatsapp" | "sms" | "email", boolean>>) => (await api.put<{ data: User }>("conta/notificacoes", input)).data,
+    onSuccess: (user) => qc.setQueryData(identidadeKeys.eu, user),
+  });
+}
+
+/** Descarrega a exportação dos dados pessoais (JSON) como ficheiro. */
+export async function descarregarDadosPessoais() {
+  const dados = await api.get<unknown>("conta/exportar");
+  const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `sobacare-dados-pessoais-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}

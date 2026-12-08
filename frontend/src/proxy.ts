@@ -7,7 +7,7 @@ const SESSION_COOKIE = "sobacare_session";
 export function proxy(request: NextRequest) {
   if (!request.cookies.has(SESSION_COOKIE)) {
     const url = new URL("/entrar", request.url);
-    url.searchParams.set("next", request.nextUrl.pathname);
+    url.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
   return NextResponse.next();

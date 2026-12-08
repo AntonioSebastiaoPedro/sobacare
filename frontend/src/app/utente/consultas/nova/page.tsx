@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { NovaMarcacaoPage } from "@/modules/marcacoes/pages/nova-marcacao-page";
 
 export const metadata: Metadata = { title: "Nova marcação" };
@@ -7,5 +8,9 @@ export const metadata: Metadata = { title: "Nova marcação" };
 export const instant = false;
 
 export default function Page() {
-  return <NovaMarcacaoPage />;
+  return (
+    <Suspense>
+      <NovaMarcacaoPage />
+    </Suspense>
+  );
 }

@@ -37,3 +37,46 @@ export function useRegistarPaciente() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["instituicao", "pacientes"] }),
   });
 }
+
+export interface DependenteInput {
+  nome: string;
+  parentesco: string;
+  bi?: string;
+  data_nascimento: string;
+  sexo?: "M" | "F" | "";
+  convenio?: string;
+}
+
+export const PARENTESCOS = ["Cônjuge", "Filho", "Filha", "Pai", "Mãe", "Irmão", "Irmã", "Avô", "Avó", "Neto", "Neta", "Outro"];
+
+const limpar = <T extends object>(dados: T) => Object.fromEntries(Object.entries(dados).map(([k, v]) => [k, v === "" ? null : v]));
+
+export function useFicha() {
+  return useQuery({ queryKey: ["utente", "ficha"], queryFn: async () => (await api.get<{ data: Paciente }>("utente/ficha")).data });
+}
+
+export function useActualizarFicha() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { bi?: string; data_nascimento?: string; sexo?: string; convenio?: string }) =>
+      (await api.put<{ data: Paciente }>("utente/ficha", limpar(input))).data,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["utente"] }),
+  });
+}
+
+export function useGuardarDependente() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...input }: DependenteInput & { id?: string }) =>
+      (id ? await api.put<{ data: Paciente }>(`utente/dependentes/${id}`, limpar(input)) : await api.post<{ data: Paciente }>("utente/dependentes", limpar(input))).data,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["utente", "pacientes"] }),
+  });
+}
+
+export function useRemoverDependente() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete<void>(`utente/dependentes/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["utente", "pacientes"] }),
+  });
+}

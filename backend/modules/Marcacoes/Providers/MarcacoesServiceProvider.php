@@ -14,8 +14,10 @@ use Modules\Marcacoes\Events\MarcacaoReagendada;
 use Modules\Marcacoes\Listeners\DifundirMarcacao;
 use Modules\Marcacoes\Repositories\Contracts\MarcacaoRepositoryInterface;
 use Modules\Marcacoes\Repositories\Eloquent\MarcacaoRepository;
+use Modules\Marcacoes\Services\Exportacao\ConsultasExporter;
 use Modules\Marcacoes\Services\MarcacaoDirectoryService;
 use Modules\Marcacoes\Services\OcupacaoDasMarcacoes;
+use Modules\Shared\Contracts\PersonalDataExporter;
 use Modules\Shared\Providers\ModuleServiceProvider;
 
 class MarcacoesServiceProvider extends ModuleServiceProvider
@@ -36,6 +38,11 @@ class MarcacoesServiceProvider extends ModuleServiceProvider
         MarcacaoReagendada::class => [DifundirMarcacao::class],
         MarcacaoConcluida::class => [DifundirMarcacao::class],
     ];
+
+    public function register(): void
+    {
+        $this->app->tag([ConsultasExporter::class], PersonalDataExporter::TAG);
+    }
 
     protected function bootModule(): void
     {

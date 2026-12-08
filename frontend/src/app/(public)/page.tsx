@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CalendarCheck, Clock, Hospital, Search, ShieldCheck, Stethoscope } from "lucide-react";
-import { Logo } from "@/shared/components/logo";
+import { PublicHeader } from "@/shared/layout/public-header";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
 
@@ -14,19 +14,7 @@ const vantagens = [
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-card">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-          <Logo />
-          <div className="flex gap-2">
-            <Button variant="ghost" asChild>
-              <Link href="/entrar">Entrar</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/registo">Criar conta</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <PublicHeader />
 
       <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-2 md:items-center md:py-24">
         <div className="space-y-6">
@@ -37,7 +25,7 @@ export default function LandingPage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Button size="lg" asChild>
-              <Link href="/registo">Marcar uma consulta</Link>
+              <Link href="/pesquisa">Encontrar um médico</Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
               <Link href="/instituicoes/adesao">

@@ -62,7 +62,7 @@ módulos que os usam e trocar os eventos locais por mensagens (fila Redis/Rabbit
 | Instituicoes | ✅ instituições, planos, unidades, departamentos, equipa, adesão e aprovação, middleware `tenant` |
 | CorpoClinico | ✅ catálogo de especialidades, oferta por instituição (gabinete, duração, preço), médicos; contrato `MedicoDirectory` |
 | Agenda | ✅ horários semanais, ausências, vagas; contratos `AgendaProvider` (nativo/standalone; HIS no futuro) e `OcupacaoProvider` (implementado por Marcacoes) |
-| Pacientes | ✅ (mínimo) ficha criada no registo (evento `UtenteRegistado`) ou na recepção, processo `SOBA-xxxxxx`, vínculo paciente↔instituição; contrato `PacienteDirectory`. Família na Fase 4 |
+| Pacientes | ✅ (mínimo) ficha criada no registo (evento `UtenteRegistado`) ou na recepção, processo `SOBA-xxxxxx`, vínculo paciente↔instituição; contrato `PacienteDirectory`. família (dependentes, arquivo por soft delete), ficha do titular sincronizada com a conta (`PerfilActualizado`) |
 | Marcacoes | ✅ marcar, confirmar, cancelar, reagendar, fechar; sem duplicados (lock + índice parcial + Idempotency-Key); lembretes; implementa `OcupacaoProvider`; contrato `MarcacaoDirectory` |
 | Notificacoes | ✅ e-mail (Mailpit/SMTP), WhatsApp e SMS (driver `log`), escolha por preferências, registo de envios; ouve os eventos de Marcacoes na fila |
 | Suporte | FAQs e tickets |

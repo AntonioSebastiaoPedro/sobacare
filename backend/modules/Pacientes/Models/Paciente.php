@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Modules\Pacientes\Database\Factories\PacienteFactory;
 
@@ -32,7 +33,7 @@ use Modules\Pacientes\Database\Factories\PacienteFactory;
 class Paciente extends Model
 {
     /** @use HasFactory<PacienteFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected function casts(): array
     {
@@ -42,7 +43,7 @@ class Paciente extends Model
     /** @return BelongsTo<Paciente, $this> */
     public function titular(): BelongsTo
     {
-        return $this->belongsTo(self::class, 'titular_id');
+        return $this->belongsTo(self::class, 'titular_id')->withTrashed();
     }
 
     /** @return HasMany<Paciente, $this> */

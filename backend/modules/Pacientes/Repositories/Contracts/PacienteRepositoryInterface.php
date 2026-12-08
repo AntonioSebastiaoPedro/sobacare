@@ -21,6 +21,18 @@ interface PacienteRepositoryInterface extends RepositoryInterface
 
     public function findByBi(string $bi): ?Paciente;
 
+    public function biEmUso(string $bi, ?string $exceptoId): bool;
+
+    /** Dependente da conta (do titular deste utilizador). */
+    public function dependenteDaConta(string $userId, string $pacienteId): ?Paciente;
+
+    /**
+     * Fichas (incluindo arquivadas) da conta, para a exportação de dados pessoais.
+     *
+     * @return Collection<int, Paciente>
+     */
+    public function todasDaConta(string $userId): Collection;
+
     /** @return LengthAwarePaginator<int, Paciente> pacientes conhecidos pela instituição */
     public function daInstituicao(string $instituicaoId, ?string $pesquisa, ?int $perPage): LengthAwarePaginator;
 
@@ -30,7 +42,7 @@ interface PacienteRepositoryInterface extends RepositoryInterface
 
     /**
      * @param  list<string>  $ids
-     * @return Collection<int, Paciente> com o titular carregado (contactos dos dependentes)
+     * @return Collection<int, Paciente> com o titular carregado (contactos dos dependentes); inclui arquivadas
      */
     public function findMany(array $ids): Collection;
 }

@@ -166,3 +166,35 @@ export function useRegistarInstituicao() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "instituicoes"] }),
   });
 }
+
+// ---------- Público ----------
+
+export interface InstituicaoPublica {
+  id: string;
+  nome: string;
+  slug: string;
+  tipo: string;
+  tipo_label: string;
+  telefone: string | null;
+  email: string | null;
+  provincia: string;
+  municipio: string | null;
+  endereco: string | null;
+  descricao: string | null;
+  unidades?: Unidade[];
+}
+
+export function useInstituicoesPublicas(filtro: { pesquisa?: string; provincia?: string; tipo?: string; page?: number }) {
+  return useQuery({
+    queryKey: ["instituicoes-publicas", filtro],
+    queryFn: () => api.get<Paginated<InstituicaoPublica>>("instituicoes", { ...filtro }),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useInstituicaoPublica(slug: string) {
+  return useQuery({
+    queryKey: ["instituicoes-publicas", "uma", slug],
+    queryFn: async () => (await api.get<Data<InstituicaoPublica>>(`instituicoes/${slug}`)).data,
+  });
+}

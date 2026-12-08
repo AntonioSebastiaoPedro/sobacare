@@ -95,11 +95,20 @@ export function useMedicosGlobais(filtro: { pesquisa?: string; especialidade_id?
 }
 
 /** Pesquisa pública de médicos (portal do utente). */
-export function usePesquisaMedicos(filtro: { especialidade_id?: string; pesquisa?: string; provincia?: string; teleconsulta?: boolean }, enabled = true) {
+export function usePesquisaMedicos(filtro: { especialidade_id?: string; pesquisa?: string; provincia?: string; teleconsulta?: boolean; instituicao_id?: string }, enabled = true) {
   return useQuery({
     queryKey: ["medicos-publicos", filtro],
     queryFn: () => api.get<Paginated<MedicoPublico>>("medicos", { ...filtro, per_page: 30 }),
     enabled,
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Ficha pública de um médico. */
+export function useMedicoPublico(id: string | null | undefined) {
+  return useQuery({
+    queryKey: ["medicos-publicos", "um", id],
+    queryFn: async () => (await api.get<Data<MedicoPublico>>(`medicos/${id}`)).data,
+    enabled: !!id,
   });
 }

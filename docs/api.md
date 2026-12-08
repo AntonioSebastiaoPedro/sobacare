@@ -109,3 +109,14 @@ A recepção marca já `confirmada`. Erros: 409 `VAGA_INDISPONIVEL`, 409 `ESTADO
 Evento `.marcacao.actualizada` (`accao`, `id`, `codigo`, `estado`, `inicio`, `medico`, `paciente`) nos canais
 privados `instituicao.{id}` (membros activos) e `utilizador.{id}` (a conta do paciente ou do titular).
 Autorização em `POST /broadcasting/auth` com a sessão (cookie) e o `X-XSRF-TOKEN`.
+
+### Família e ficha (utente)
+
+| Método | Caminho | Descrição |
+|---|---|---|
+| GET/PUT | `/api/v1/utente/ficha` | B.I., data de nascimento, sexo, convénio do próprio (nome e contactos vêm da conta e são sincronizados) |
+| POST | `/api/v1/utente/dependentes` | `nome`, `parentesco`, `data_nascimento`, `bi`, `sexo`, `convenio` (B.I. único na rede → 409 `BI_EM_USO`) |
+| PUT/DELETE | `/api/v1/utente/dependentes/{id}` | remover arquiva a ficha (o histórico mantém-se) |
+
+A exportação (`GET /api/v1/conta/exportar`) junta a conta, as fichas (`fichas_de_paciente`, incluindo arquivadas) e as
+`consultas`: cada módulo contribui com um `PersonalDataExporter` (tag `personal-data-exporters`).

@@ -31,6 +31,7 @@ export interface Medico {
   apresentacao: string | null;
   aceita_teleconsulta: boolean;
   activo: boolean;
+  tem_acesso: boolean;
   especialidades: Especialidade[];
 }
 

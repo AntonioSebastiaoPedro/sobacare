@@ -38,6 +38,12 @@ interface InstituicaoDirectory
      */
     public function findUnidades(array $ids): array;
 
+    /**
+     * Garante que a pessoa tem conta de equipa e pertence à instituição com este papel
+     * (cria a conta e envia o link para definir a senha, se for nova). Devolve o id do utilizador.
+     */
+    public function garantirMembro(string $instituicaoId, string $nome, string $email, ?string $telefone, string $papel): string;
+
     /** A unidade existe, está activa e pertence à instituição. */
     public function unidadePertence(string $instituicaoId, string $unidadeId): bool;
 }

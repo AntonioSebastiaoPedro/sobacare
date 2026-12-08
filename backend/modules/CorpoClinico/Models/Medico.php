@@ -19,6 +19,8 @@ use Modules\Shared\Tenancy\BelongsToInstituicao;
  * @property string|null $user_id
  * @property string|null $unidade_id
  * @property string $nome
+ * @property string|null $email
+ * @property string|null $telefone
  * @property string|null $numero_ordem
  * @property Vinculo $vinculo
  * @property bool $aceita_teleconsulta

@@ -1,11 +1,13 @@
 "use client";
 
-import { ArrowLeft, CalendarOff, Pencil, Plus, Trash2, Video } from "lucide-react";
+import { ArrowLeft, CalendarOff, KeyRound, Pencil, Plus, Trash2, Video } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useMedico } from "@/modules/corpo-clinico/api";
+import { useDarAcessoMedico, useMedico } from "@/modules/corpo-clinico/api";
+import { ConfirmDialog } from "@/shared/components/confirm-dialog";
+import { Input } from "@/shared/ui/input";
 import { MedicoDialog } from "@/modules/corpo-clinico/components/medico-dialog";
 import { useUnidades } from "@/modules/instituicoes/api";
 import { useTenant } from "@/modules/instituicoes/components/tenant-provider";
@@ -32,6 +34,8 @@ export function EscalaMedicoPage() {
   const [fichaAberta, setFichaAberta] = useState(false);
   const [turno, setTurno] = useState<{ horario?: Horario; dia?: number } | null>(null);
   const [ausencia, setAusencia] = useState(false);
+  const [acesso, setAcesso] = useState<string | null>(null);
+  const darAcesso = useDarAcessoMedico();
 
   if (isPending || !medico) return <TableSkeleton />;
 
@@ -48,9 +52,18 @@ export function EscalaMedicoPage() {
         description={[medico.numero_ordem, medico.vinculo_label, medico.aceita_teleconsulta ? "Faz teleconsultas" : null].filter(Boolean).join(" · ")}
         actions={
           isAdmin ? (
-            <Button variant="outline" onClick={() => setFichaAberta(true)}>
-              <Pencil className="size-4" /> Editar ficha
-            </Button>
+            <>
+              {medico.tem_acesso ? (
+                <StatusBadge tom="success">Com acesso ao portal</StatusBadge>
+              ) : (
+                <Button variant="outline" onClick={() => setAcesso(medico.email ?? "")}>
+                  <KeyRound className="size-4" /> Dar acesso ao portal
+                </Button>
+              )}
+              <Button variant="outline" onClick={() => setFichaAberta(true)}>
+                <Pencil className="size-4" /> Editar ficha
+              </Button>
+            </>
           ) : null
         }
       />
@@ -161,6 +174,29 @@ export function EscalaMedicoPage() {
           onOpenChange={(o) => !o && setTurno(null)}
         />
       ) : null}
+      <ConfirmDialog
+        open={acesso !== null}
+        onOpenChange={(o) => !o && setAcesso(null)}
+        titulo={`Dar acesso ao portal a ${medico.nome}`}
+        descricao="O médico recebe um e-mail para definir a palavra-passe e passa a ver a sua agenda e as suas consultas."
+        confirmar="Dar acesso"
+        pendente={darAcesso.isPending}
+        onConfirm={() =>
+          acesso &&
+          darAcesso.mutate(
+            { id: medico.id, email: acesso },
+            {
+              onSuccess: () => {
+                toast.success("Acesso criado. O médico vai receber o e-mail.");
+                setAcesso(null);
+              },
+              onError: (e) => toast.error(e.message),
+            },
+          )
+        }
+      >
+        <Input type="email" placeholder="e-mail profissional do médico" value={acesso ?? ""} onChange={(e) => setAcesso(e.target.value)} />
+      </ConfirmDialog>
       {ausencia ? <BloqueioDialog medicoId={medico.id} open onOpenChange={setAusencia} /> : null}
     </>
   );

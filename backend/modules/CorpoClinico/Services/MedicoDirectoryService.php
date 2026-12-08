@@ -33,6 +33,13 @@ class MedicoDirectoryService implements MedicoDirectory
             ->all();
     }
 
+    public function doUtilizador(string $instituicaoId, string $userId): ?MedicoSummary
+    {
+        $medico = $this->medicos->doUtilizador($instituicaoId, $userId);
+
+        return $medico ? $this->summary($medico) : null;
+    }
+
     public function daInstituicao(string $instituicaoId): array
     {
         return $this->medicos->activosDaInstituicao($instituicaoId)

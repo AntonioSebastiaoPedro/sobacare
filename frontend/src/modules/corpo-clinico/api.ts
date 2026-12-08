@@ -64,6 +64,18 @@ export function useGuardarMedico() {
   });
 }
 
+/** Conta do médico no portal da instituição (vê a sua agenda e as suas consultas). */
+export function useDarAcessoMedico() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, email }: { id: string; email: string }) => (await api.post<Data<Medico>>(`instituicao/medicos/${id}/acesso`, { email })).data,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["instituicao", "medicos"] });
+      qc.invalidateQueries({ queryKey: ["instituicao", "equipa"] });
+    },
+  });
+}
+
 // ---------- Super-admin ----------
 
 export function useEspecialidadesAdmin(pesquisa?: string) {

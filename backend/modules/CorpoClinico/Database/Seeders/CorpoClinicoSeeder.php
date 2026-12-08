@@ -7,6 +7,8 @@ use Modules\CorpoClinico\Enums\Vinculo;
 use Modules\CorpoClinico\Models\Especialidade;
 use Modules\CorpoClinico\Models\EspecialidadeInstituicao;
 use Modules\CorpoClinico\Models\Medico;
+use Modules\Identidade\Contracts\DTOs\NovoUtilizadorData;
+use Modules\Identidade\Contracts\UserDirectory;
 use Modules\Instituicoes\Contracts\InstituicaoDirectory;
 
 /** Catálogo de especialidades e o corpo clínico de demonstração (maquetas). */
@@ -29,7 +31,10 @@ class CorpoClinicoSeeder extends Seeder
         ['COD-NUTR', 'Nutrição'],
     ];
 
-    public function __construct(private readonly InstituicaoDirectory $instituicoes) {}
+    public function __construct(
+        private readonly InstituicaoDirectory $instituicoes,
+        private readonly UserDirectory $users,
+    ) {}
 
     public function run(): void
     {
@@ -76,5 +81,13 @@ class CorpoClinicoSeeder extends Seeder
             );
             $medico->especialidades()->sync(array_map(fn ($c) => $catalogo[$c]->id, $codigos));
         }
+
+        // Acesso de demonstração ao portal para o Dr. Mateus (vê só as suas consultas).
+        $email = 'mateus.ndongala@sagradaesperanca.ao';
+        if ($this->users->findByEmail($email) === null) {
+            $this->users->create(new NovoUtilizadorData('Dr. Mateus Ndongala', $email, null, 'password', 'staff'));
+        }
+        $userId = $this->instituicoes->garantirMembro($clinica->id, 'Dr. Mateus Ndongala', $email, null, 'medico');
+        Medico::query()->withoutGlobalScopes()->where('instituicao_id', $clinica->id)->where('numero_ordem', 'MINSA-9421')->update(['user_id' => $userId]);
     }
 }

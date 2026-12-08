@@ -34,6 +34,11 @@ class MembroRepository extends BaseRepository implements MembroRepositoryInterfa
         return $this->query()->with('unidade:id,nome')->orderByDesc('activo')->latest()->get();
     }
 
+    public function doUtilizadorNaInstituicao(string $instituicaoId, string $userId): ?Membro
+    {
+        return $this->query()->withoutGlobalScopes()->where('instituicao_id', $instituicaoId)->where('user_id', $userId)->first();
+    }
+
     public function existe(string $instituicaoId, string $userId): bool
     {
         return $this->query()->withoutGlobalScopes()

@@ -16,6 +16,9 @@ interface MedicoDirectory
      */
     public function findMany(array $ids): array;
 
+    /** Médico da instituição associado a esta conta (papel "medico" no portal da instituição). */
+    public function doUtilizador(string $instituicaoId, string $userId): ?MedicoSummary;
+
     /** @return list<MedicoSummary> médicos activos de uma instituição */
     public function daInstituicao(string $instituicaoId): array;
 

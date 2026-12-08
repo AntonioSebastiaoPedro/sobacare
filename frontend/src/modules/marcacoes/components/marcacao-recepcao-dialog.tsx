@@ -16,17 +16,17 @@ import type { Modalidade } from "../types";
 import { formatarConsulta, VagaPicker } from "./vaga-picker";
 
 /** Marcação ao balcão ou por telefone: paciente (pesquisa ou registo rápido), médico, vaga. Fica confirmada. */
-export function MarcacaoRecepcaoDialog({ onClose }: { onClose: () => void }) {
+export function MarcacaoRecepcaoDialog({ onClose, inicial }: { onClose: () => void; inicial?: { medicoId: string; inicio: string; modalidade?: Modalidade } }) {
   const [pesquisa, setPesquisa] = useState("");
   const { data: pacientes } = usePacientesInstituicao(useDeferredValue(pesquisa));
   const registar = useRegistarPaciente();
   const [novo, setNovo] = useState<{ nome: string; telefone: string; bi: string } | null>(null);
   const [paciente, setPaciente] = useState<Paciente | null>(null);
   const { data: medicos } = useMedicos({ activo: true });
-  const [medicoId, setMedicoId] = useState("");
+  const [medicoId, setMedicoId] = useState(inicial?.medicoId ?? "");
   const [especialidadeId, setEspecialidadeId] = useState("");
-  const [modalidade, setModalidade] = useState<Modalidade>("presencial");
-  const [inicio, setInicio] = useState<string | null>(null);
+  const [modalidade, setModalidade] = useState<Modalidade>(inicial?.modalidade ?? "presencial");
+  const [inicio, setInicio] = useState<string | null>(inicial?.inicio ?? null);
   const marcar = useMarcarNaRecepcao();
 
   const medico = medicos?.data.find((m) => m.id === medicoId);

@@ -79,12 +79,28 @@ export function useReagendarMinha() {
 
 export interface FiltroMarcacoesInstituicao {
   data?: string;
+  de?: string;
+  ate?: string;
   medico_id?: string;
+  paciente_id?: string;
   estado?: string;
 }
 
-export function useMarcacoesInstituicao(filtro: FiltroMarcacoesInstituicao) {
+/** Última consulta de cada paciente (coluna do registo central). */
+export function useUltimasConsultas(pacienteIds: string[]) {
   return useQuery({
+    queryKey: ["instituicao", "marcacoes", "ultimas", pacienteIds],
+    queryFn: async () => {
+      const qs = new URLSearchParams(pacienteIds.map((id) => ["pacientes[]", id]));
+      return (await api.get<{ data: Record<string, Marcacao> }>(`/api/v1/instituicao/marcacoes/ultimas?${qs.toString()}`)).data;
+    },
+    enabled: pacienteIds.length > 0,
+  });
+}
+
+export function useMarcacoesInstituicao(filtro: FiltroMarcacoesInstituicao, enabled = true) {
+  return useQuery({
+    enabled,
     queryKey: ["instituicao", "marcacoes", filtro],
     queryFn: () => api.get<Paginated<Marcacao>>("instituicao/marcacoes", { per_page: 100, ...filtro }),
     placeholderData: keepPreviousData,

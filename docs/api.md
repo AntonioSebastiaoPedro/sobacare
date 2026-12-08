@@ -120,3 +120,19 @@ Autorização em `POST /broadcasting/auth` com a sessão (cookie) e o `X-XSRF-TO
 
 A exportação (`GET /api/v1/conta/exportar`) junta a conta, as fichas (`fichas_de_paciente`, incluindo arquivadas) e as
 `consultas`: cada módulo contribui com um `PersonalDataExporter` (tag `personal-data-exporters`).
+
+## Fase 5 — portal da instituição
+
+| Método | Caminho | Quem | Descrição |
+|---|---|---|---|
+| GET | `/api/v1/instituicao/pacientes/estatisticas` | equipa | total, novos nas últimas 24 h, cobertura de convénios (%) |
+| GET | `/api/v1/instituicao/pacientes/{id}` | equipa | ficha (só pacientes conhecidos); `gerida_pelo_utente` |
+| PUT | `/api/v1/instituicao/pacientes/{id}` | recepção / admin | só fichas registadas ao balcão (sem conta) → senão 403 `FICHA_DO_UTENTE` |
+| GET | `/api/v1/instituicao/marcacoes?paciente_id=` | equipa | histórico do paciente na instituição |
+| GET | `/api/v1/instituicao/marcacoes/ultimas?pacientes[]=` | equipa | última consulta de cada paciente (o frontend junta à lista de Pacientes, sem ciclo entre módulos) |
+| POST | `/api/v1/instituicao/medicos/{id}/acesso` | admin | `email`: conta de equipa com papel `medico` (idempotente) |
+
+- **Cabeçalho `X-Unidade`**: filtra consultas, resumo do dia e médicos pela unidade escolhida na barra de topo
+  (um membro fixo numa unidade fica sempre nela).
+- **Papel `medico`**: no portal da instituição só vê e gere as consultas do médico associado à sua conta
+  (`MedicoDirectory::doUtilizador`); sem associação → 403 `SEM_MEDICO`.

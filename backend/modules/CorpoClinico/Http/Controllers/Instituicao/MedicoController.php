@@ -4,6 +4,7 @@ namespace Modules\CorpoClinico\Http\Controllers\Instituicao;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\CorpoClinico\Http\Requests\Instituicao\DarAcessoMedicoRequest;
 use Modules\CorpoClinico\Http\Requests\Instituicao\GuardarMedicoRequest;
 use Modules\CorpoClinico\Http\Requests\Instituicao\ListarMedicosRequest;
 use Modules\CorpoClinico\Http\Requests\Instituicao\VerMedicoInstituicaoRequest;
@@ -33,5 +34,10 @@ class MedicoController extends Controller
     public function update(GuardarMedicoRequest $request, string $medico): MedicoResource
     {
         return new MedicoResource($this->medicos->actualizar($medico, $request->toDto()));
+    }
+
+    public function acesso(DarAcessoMedicoRequest $request, string $medico): MedicoResource
+    {
+        return new MedicoResource($this->medicos->darAcesso($medico, $request->email()));
     }
 }

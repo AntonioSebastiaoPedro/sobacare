@@ -22,6 +22,7 @@ class ListarMarcacoesRequest extends ApiRequest
             'de' => ['nullable', 'date_format:Y-m-d'],
             'ate' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:de'],
             'medico_id' => ['nullable', 'uuid'],
+            'paciente_id' => ['nullable', 'uuid'],
             'estado' => ['nullable', Rule::enum(EstadoMarcacao::class)],
             ...$this->paginationRules(),
         ];
@@ -38,7 +39,9 @@ class ListarMarcacoesRequest extends ApiRequest
             medicoId: $this->nullableString('medico_id'),
             unidadeId: $this->tenant()->unidadeId(),
             estados: $this->filled('estado') ? [$this->string('estado')->toString()] : null,
+            maisRecentesPrimeiro: $this->filled('paciente_id'),
             perPage: $this->perPage(),
+            pacienteId: $this->nullableString('paciente_id'),
         );
     }
 }

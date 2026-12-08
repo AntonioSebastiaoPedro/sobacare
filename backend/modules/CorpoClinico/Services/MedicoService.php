@@ -64,6 +64,18 @@ class MedicoService
         });
     }
 
+    /** Dá ao médico acesso ao portal da instituição (papel "medico"): vê a sua agenda e as suas consultas. */
+    public function darAcesso(string $id, string $email): Medico
+    {
+        $medico = $this->mostrar($id);
+        $userId = $this->instituicoes->garantirMembro($medico->instituicao_id, $medico->nome, $email, $medico->telefone, 'medico');
+
+        /** @var Medico $medico */
+        $medico = $this->medicos->update($medico, ['user_id' => $userId, 'email' => $medico->email ?? $email]);
+
+        return $medico->load('especialidades');
+    }
+
     private function validar(MedicoData $dados, ?string $medicoId): void
     {
         $instituicaoId = $this->tenant->requireInstituicaoId();

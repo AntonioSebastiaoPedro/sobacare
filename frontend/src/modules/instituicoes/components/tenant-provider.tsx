@@ -16,6 +16,10 @@ interface TenantValue {
   papel: PapelMembro;
   isAdmin: boolean;
   trocar: (instituicaoId: string) => void;
+  /** Unidade escolhida (null = todas). Um membro fixo numa unidade não pode trocar. */
+  unidadeId: string | null;
+  unidadeFixa: boolean;
+  trocarUnidade: (unidadeId: string | null) => void;
 }
 
 const TenantContext = createContext<TenantValue | null>(null);
@@ -31,8 +35,8 @@ export function useTenantOptional(): TenantValue | null {
   return useContext(TenantContext);
 }
 
-function lerEscolha(): string | null {
-  return typeof window === "undefined" ? null : window.localStorage.getItem(STORAGE_KEY);
+function lerEscolha(chave = STORAGE_KEY): string | null {
+  return typeof window === "undefined" ? null : window.localStorage.getItem(chave);
 }
 
 /**
@@ -41,7 +45,8 @@ function lerEscolha(): string | null {
  */
 export function TenantProvider({ children, shell }: { children: ReactNode; shell: (conteudo: ReactNode) => ReactNode }) {
   const { data: pertencas, isPending, isError } = useMinhasInstituicoes();
-  const [escolhida, setEscolhida] = useState<string | null>(lerEscolha);
+  const [escolhida, setEscolhida] = useState<string | null>(() => lerEscolha());
+  const [unidadeEscolhida, setUnidadeEscolhida] = useState<string | null>(() => lerEscolha(`${STORAGE_KEY}.unidade`));
   const qc = useQueryClient();
 
   if (isPending) {
@@ -59,14 +64,29 @@ export function TenantProvider({ children, shell }: { children: ReactNode; shell
   const pertenca =
     pertencas.find((p) => p.instituicao.id === escolhida) ?? pertencas.find((p) => p.instituicao.estado === "activa") ?? pertencas[0];
 
-  // Antes de renderizar os filhos: todos os pedidos deste portal levam a instituição escolhida.
-  setContextHeaders({ "X-Instituicao": pertenca.instituicao.id });
+  const unidadeFixa = pertenca.unidade !== null;
+  // A unidade guardada só vale se for desta instituição (o backend valida; aqui evita-se enviar lixo ao trocar).
+  const unidadeId = unidadeFixa ? (pertenca.unidade?.id ?? null) : unidadeEscolhida?.startsWith(`${pertenca.instituicao.id}:`) ? unidadeEscolhida.split(":")[1] : null;
+
+  // Antes de renderizar os filhos: todos os pedidos deste portal levam a instituição (e a unidade) escolhida.
+  setContextHeaders({ "X-Instituicao": pertenca.instituicao.id, ...(unidadeId && !unidadeFixa ? { "X-Unidade": unidadeId } : {}) });
+
+  const limparDadosDaInstituicao = () => qc.removeQueries({ queryKey: ["instituicao"] });
 
   const trocar = (instituicaoId: string) => {
     window.localStorage.setItem(STORAGE_KEY, instituicaoId);
     setContextHeaders({ "X-Instituicao": instituicaoId });
-    qc.removeQueries({ queryKey: ["instituicao"] });
+    limparDadosDaInstituicao();
     setEscolhida(instituicaoId);
+  };
+
+  const trocarUnidade = (novaUnidade: string | null) => {
+    const valor = novaUnidade ? `${pertenca.instituicao.id}:${novaUnidade}` : null;
+    if (valor) window.localStorage.setItem(`${STORAGE_KEY}.unidade`, valor);
+    else window.localStorage.removeItem(`${STORAGE_KEY}.unidade`);
+    setContextHeaders({ "X-Instituicao": pertenca.instituicao.id, ...(novaUnidade ? { "X-Unidade": novaUnidade } : {}) });
+    limparDadosDaInstituicao();
+    setUnidadeEscolhida(valor);
   };
 
   const value: TenantValue = {
@@ -75,6 +95,9 @@ export function TenantProvider({ children, shell }: { children: ReactNode; shell
     papel: pertenca.papel,
     isAdmin: pertenca.papel === "admin_instituicao",
     trocar,
+    unidadeId,
+    unidadeFixa,
+    trocarUnidade,
   };
 
   const { estado, motivo_estado, nome } = pertenca.instituicao;

@@ -8,6 +8,7 @@ use Modules\Marcacoes\Http\Requests\Instituicao\GerirMarcacaoRequest;
 use Modules\Marcacoes\Http\Requests\Instituicao\ListarMarcacoesRequest;
 use Modules\Marcacoes\Http\Requests\Instituicao\MarcarNaRecepcaoRequest;
 use Modules\Marcacoes\Http\Requests\Instituicao\ResumoDiaRequest;
+use Modules\Marcacoes\Http\Requests\Instituicao\UltimasConsultasRequest;
 use Modules\Marcacoes\Http\Requests\Instituicao\VerMarcacaoRequest;
 use Modules\Marcacoes\Http\Resources\MarcacaoResource;
 use Modules\Marcacoes\Services\MarcacaoInstituicaoService;
@@ -25,6 +26,14 @@ class MarcacaoController extends Controller
     public function resumo(ResumoDiaRequest $request): JsonResponse
     {
         return response()->json(['data' => $this->marcacoes->resumoDoDia($request->dia())]);
+    }
+
+    public function ultimas(UltimasConsultasRequest $request): JsonResponse
+    {
+        return response()->json(['data' => array_map(
+            fn ($m) => (new MarcacaoResource($m))->resolve($request),
+            $this->marcacoes->ultimasPorPaciente($request->pacienteIds()),
+        )]);
     }
 
     public function show(VerMarcacaoRequest $request, string $marcacao): MarcacaoResource

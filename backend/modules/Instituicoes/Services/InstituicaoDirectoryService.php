@@ -5,6 +5,8 @@ namespace Modules\Instituicoes\Services;
 use Modules\Instituicoes\Contracts\DTOs\InstituicaoSummary;
 use Modules\Instituicoes\Contracts\DTOs\UnidadeSummary;
 use Modules\Instituicoes\Contracts\InstituicaoDirectory;
+use Modules\Instituicoes\DTOs\NovoMembroData;
+use Modules\Instituicoes\Enums\PapelMembro;
 use Modules\Instituicoes\Models\Instituicao;
 use Modules\Instituicoes\Models\Unidade;
 use Modules\Instituicoes\Repositories\Contracts\InstituicaoRepositoryInterface;
@@ -16,7 +18,13 @@ class InstituicaoDirectoryService implements InstituicaoDirectory
     public function __construct(
         private readonly InstituicaoRepositoryInterface $instituicoes,
         private readonly UnidadeRepositoryInterface $unidades,
+        private readonly EquipaService $equipa,
     ) {}
+
+    public function garantirMembro(string $instituicaoId, string $nome, string $email, ?string $telefone, string $papel): string
+    {
+        return $this->equipa->garantirMembro($instituicaoId, new NovoMembroData($nome, $email, $telefone, PapelMembro::from($papel), null));
+    }
 
     public function find(string $id): ?InstituicaoSummary
     {

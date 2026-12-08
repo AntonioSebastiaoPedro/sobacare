@@ -38,25 +38,41 @@ const nav: NavSection[] = [
     title: "Serviços clínicos",
     items: [
       { label: "Consultas Médicas", href: "/instituicao/consultas", icon: Stethoscope },
-      { label: "Especialidades", href: "/instituicao/especialidades", icon: BookOpen },
-      { label: "Departamentos", href: "/instituicao/departamentos", icon: Layers },
+      { label: "Especialidades", href: "/instituicao/especialidades", papeis: ["admin_instituicao", "recepcionista"], icon: BookOpen },
+      { label: "Departamentos", href: "/instituicao/departamentos", papeis: ["admin_instituicao", "recepcionista"], icon: Layers },
       { label: "Receitas e Resultados", href: "/instituicao/receitas", icon: FileText, emBreve: true },
     ],
   },
   {
     title: "Gestão hospitalar",
     items: [
-      { label: "Médicos e Escalas", href: "/instituicao/medicos", icon: Users },
+      { label: "Médicos e Escalas", href: "/instituicao/medicos", papeis: ["admin_instituicao", "recepcionista"], icon: Users },
       { label: "Pacientes", href: "/instituicao/pacientes", icon: Heart },
-      { label: "Unidades e Sedes", href: "/instituicao/unidades", icon: MapPin },
-      { label: "Equipa", href: "/instituicao/equipa", icon: UserCog },
+      { label: "Unidades e Sedes", href: "/instituicao/unidades", papeis: ["admin_instituicao", "recepcionista"], icon: MapPin },
+      { label: "Equipa", href: "/instituicao/equipa", papeis: ["admin_instituicao"], icon: UserCog },
       { label: "Faturação e Caixa", href: "/instituicao/faturacao", icon: CreditCard, emBreve: true },
       { label: "Integrações HIS", href: "/instituicao/integracoes", icon: Plug, emBreve: true },
-      { label: "Definições", href: "/instituicao/definicoes", icon: Settings },
+      { label: "Definições", href: "/instituicao/definicoes", papeis: ["admin_instituicao", "recepcionista"], icon: Settings },
     ],
   },
   { title: "Suporte", items: [{ label: "Suporte", href: "/instituicao/suporte", icon: LifeBuoy }] },
 ];
+
+/** O médico só vê o que lhe diz respeito; a equipa e as definições são do administrador. */
+function navDoPapel(papel: string | undefined): NavSection[] {
+  return nav
+    .map((secao) => ({ ...secao, items: secao.items.filter((i) => !i.papeis || (papel && i.papeis.includes(papel as never))) }))
+    .filter((secao) => secao.items.length > 0);
+}
+
+function ShellComNav({ conteudo }: { conteudo: ReactNode }) {
+  const tenant = useTenantOptional();
+  return (
+    <PortalShell portal="instituicao" tag="Standalone" nav={navDoPapel(tenant?.papel)} topbarStart={<InstituicaoSelector />} papelLabel={<PapelLabel />}>
+      {conteudo}
+    </PortalShell>
+  );
+}
 
 function PapelLabel() {
   return useTenantOptional()?.pertenca.papel_label ?? null;
@@ -66,11 +82,7 @@ export function InstituicaoShell({ children }: { children: ReactNode }) {
   return (
     <PortalGuard portal="instituicao">
       <TenantProvider
-        shell={(conteudo) => (
-          <PortalShell portal="instituicao" tag="Standalone" nav={nav} topbarStart={<InstituicaoSelector />} papelLabel={<PapelLabel />}>
-            {conteudo}
-          </PortalShell>
-        )}
+        shell={(conteudo) => <ShellComNav conteudo={conteudo} />}
       >
         <AvisosInstituicao />
         {children}

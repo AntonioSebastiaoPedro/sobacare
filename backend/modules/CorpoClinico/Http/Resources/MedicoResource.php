@@ -27,6 +27,7 @@ class MedicoResource extends JsonResource
             'apresentacao' => $this->apresentacao,
             'aceita_teleconsulta' => $this->aceita_teleconsulta,
             'activo' => $this->activo,
+            'tem_acesso' => $this->user_id !== null,
             'especialidades' => EspecialidadeResource::collection($this->whenLoaded('especialidades')),
         ];
     }

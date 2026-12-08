@@ -91,6 +91,24 @@ class PacienteRepository extends BaseRepository implements PacienteRepositoryInt
             ->paginate($this->perPage($perPage, 20));
     }
 
+    public function estatisticasDaInstituicao(string $instituicaoId): array
+    {
+        $linha = DB::table('paciente_instituicao')
+            ->join('pacientes', 'pacientes.id', '=', 'paciente_instituicao.paciente_id')
+            ->where('paciente_instituicao.instituicao_id', $instituicaoId)
+            ->whereNull('pacientes.deleted_at')
+            ->selectRaw('count(*) as total')
+            ->selectRaw('count(*) filter (where paciente_instituicao.created_at >= ?) as novos_24h', [now()->subDay()])
+            ->selectRaw("count(*) filter (where coalesce(pacientes.convenio, '') <> '') as com_convenio")
+            ->first();
+
+        return [
+            'total' => (int) ($linha->total ?? 0),
+            'novos_24h' => (int) ($linha->novos_24h ?? 0),
+            'com_convenio' => (int) ($linha->com_convenio ?? 0),
+        ];
+    }
+
     public function vinculado(string $pacienteId, string $instituicaoId): bool
     {
         return DB::table('paciente_instituicao')->where(['paciente_id' => $pacienteId, 'instituicao_id' => $instituicaoId])->exists();

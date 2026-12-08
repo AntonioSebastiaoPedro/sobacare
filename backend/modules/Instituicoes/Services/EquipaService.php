@@ -73,6 +73,35 @@ class EquipaService
         return new MembroComUtilizador($membro->load('unidade:id,nome'), $user);
     }
 
+    /**
+     * Idempotente (usado por outros módulos, ex.: dar acesso a um médico): se já for membro, só reactiva e
+     * acerta o papel; se tiver conta de staff, junta-a; senão cria a conta e envia o link da senha.
+     */
+    public function garantirMembro(string $instituicaoId, NovoMembroData $dados): string
+    {
+        $user = $this->users->findByEmail($dados->email);
+        if ($user && $user->papel !== 'staff') {
+            throw new DomainException('Este e-mail pertence a uma conta de utente. Use um e-mail profissional.', 409, 'EMAIL_DE_UTENTE');
+        }
+
+        $contaNova = $user === null;
+        $user ??= $this->users->create(new NovoUtilizadorData($dados->nome, $dados->email, $dados->telefone, null, 'staff'));
+
+        $existente = $this->membros->doUtilizadorNaInstituicao($instituicaoId, $user->id);
+        if ($existente) {
+            $this->membros->update($existente, ['papel' => $dados->papel, 'activo' => true]);
+        } else {
+            $this->membros->create(['instituicao_id' => $instituicaoId, 'user_id' => $user->id, 'papel' => $dados->papel]);
+            MembroAdicionado::dispatch($instituicaoId, $user->id, $dados->papel->value, $contaNova);
+        }
+
+        if ($contaNova) {
+            $this->users->sendPasswordSetupLink($user->id);
+        }
+
+        return $user->id;
+    }
+
     public function actualizar(string $id, MembroData $dados, string $actorId): MembroComUtilizador
     {
         /** @var Membro $membro */

@@ -30,7 +30,15 @@ interface MarcacaoRepositoryInterface extends RepositoryInterface
     public function paginate(FiltroMarcacoesData $filtro): LengthAwarePaginator;
 
     /** @return array<string, int> estado => total, na instituição do contexto */
-    public function contagemPorEstado(CarbonImmutable $de, CarbonImmutable $ate, ?string $unidadeId): array;
+    public function contagemPorEstado(CarbonImmutable $de, CarbonImmutable $ate, ?string $unidadeId, ?string $medicoId = null): array;
+
+    /**
+     * Última consulta (passada ou futura mais recente) de cada paciente na instituição do contexto.
+     *
+     * @param  list<string>  $pacienteIds
+     * @return Collection<int, Marcacao>
+     */
+    public function ultimasPorPaciente(array $pacienteIds): Collection;
 
     /** @return Collection<int, Marcacao> a lembrar: activas a começar até $ate e ainda sem lembrete (sem contexto) */
     public function paraLembrete(CarbonImmutable $ate): Collection;

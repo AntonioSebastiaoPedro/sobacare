@@ -40,6 +40,12 @@ class MedicoRepository extends BaseRepository implements MedicoRepositoryInterfa
         return $this->query()->withoutGlobalScopes()->with('especialidades')->whereIn('id', $ids)->get();
     }
 
+    public function doUtilizador(string $instituicaoId, string $userId): ?Medico
+    {
+        return $this->query()->withoutGlobalScopes()->with('especialidades')
+            ->where('instituicao_id', $instituicaoId)->where('user_id', $userId)->first();
+    }
+
     public function activosDaInstituicao(string $instituicaoId): Collection
     {
         return $this->query()->withoutGlobalScopes()

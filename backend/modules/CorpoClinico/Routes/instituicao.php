@@ -10,3 +10,4 @@ Route::post('especialidades', [EspecialidadeController::class, 'store'])->name('
 Route::put('especialidades/{especialidade}', [EspecialidadeController::class, 'update'])->name('especialidades.update');
 
 Route::apiResource('medicos', MedicoController::class)->except('destroy');
+Route::post('medicos/{medico}/acesso', [MedicoController::class, 'acesso'])->whereUuid('medico')->name('medicos.acesso');

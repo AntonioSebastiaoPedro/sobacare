@@ -36,6 +36,9 @@ interface PacienteRepositoryInterface extends RepositoryInterface
     /** @return LengthAwarePaginator<int, Paciente> pacientes conhecidos pela instituição */
     public function daInstituicao(string $instituicaoId, ?string $pesquisa, ?int $perPage): LengthAwarePaginator;
 
+    /** @return array{total: int, novos_24h: int, com_convenio: int} */
+    public function estatisticasDaInstituicao(string $instituicaoId): array;
+
     public function vinculado(string $pacienteId, string $instituicaoId): bool;
 
     public function vincular(string $pacienteId, string $instituicaoId): void;

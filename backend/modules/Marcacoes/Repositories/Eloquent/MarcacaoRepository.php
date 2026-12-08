@@ -60,22 +60,37 @@ class MarcacaoRepository extends BaseRepository implements MarcacaoRepositoryInt
             ->when($filtro->de, fn (Builder $q, CarbonImmutable $de) => $q->where('inicio', '>=', $de))
             ->when($filtro->ate, fn (Builder $q, CarbonImmutable $ate) => $q->where('inicio', '<=', $ate))
             ->when($filtro->medicoId, fn (Builder $q, string $id) => $q->where('medico_id', $id))
+            ->when($filtro->pacienteId, fn (Builder $q, string $id) => $q->where('paciente_id', $id))
             ->when($filtro->unidadeId, fn (Builder $q, string $id) => $q->where('unidade_id', $id))
             ->when($filtro->estados, fn (Builder $q, array $estados) => $q->whereIn('estado', $estados))
             ->orderBy('inicio', $filtro->maisRecentesPrimeiro ? 'desc' : 'asc')
             ->paginate($this->perPage($filtro->perPage, 50));
     }
 
-    public function contagemPorEstado(CarbonImmutable $de, CarbonImmutable $ate, ?string $unidadeId): array
+    public function contagemPorEstado(CarbonImmutable $de, CarbonImmutable $ate, ?string $unidadeId, ?string $medicoId = null): array
     {
         return $this->query()
             ->whereBetween('inicio', [$de, $ate])
             ->when($unidadeId, fn (Builder $q, string $id) => $q->where('unidade_id', $id))
+            ->when($medicoId, fn (Builder $q, string $id) => $q->where('medico_id', $id))
             ->selectRaw('estado, count(*) as total')
             ->groupBy('estado')
             ->pluck('total', 'estado')
             ->map(fn ($n) => (int) $n)
             ->all();
+    }
+
+    public function ultimasPorPaciente(array $pacienteIds): Collection
+    {
+        // DISTINCT ON do Postgres: uma linha por paciente, a de início mais recente.
+        return $this->query()
+            ->whereIn('paciente_id', $pacienteIds)
+            ->where('estado', '<>', EstadoMarcacao::Cancelada->value)
+            ->select('marcacoes.*')
+            ->distinct('paciente_id')
+            ->orderBy('paciente_id')
+            ->orderByDesc('inicio')
+            ->get();
     }
 
     public function paraLembrete(CarbonImmutable $ate): Collection

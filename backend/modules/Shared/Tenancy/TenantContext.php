@@ -17,16 +17,25 @@ class TenantContext
     /** Papel do utilizador nesta instituição (admin_instituicao, recepcionista, medico). */
     private ?string $papel = null;
 
-    public function set(string $instituicaoId, ?string $unidadeId = null, ?string $papel = null): void
+    private ?string $userId = null;
+
+    public function set(string $instituicaoId, ?string $unidadeId = null, ?string $papel = null, ?string $userId = null): void
     {
         $this->instituicaoId = $instituicaoId;
         $this->unidadeId = $unidadeId;
         $this->papel = $papel;
+        $this->userId = $userId;
     }
 
     public function clear(): void
     {
-        $this->instituicaoId = $this->unidadeId = $this->papel = null;
+        $this->instituicaoId = $this->unidadeId = $this->papel = $this->userId = null;
+    }
+
+    /** Utilizador do pedido (membro da equipa). */
+    public function userId(): ?string
+    {
+        return $this->userId;
     }
 
     public function has(): bool

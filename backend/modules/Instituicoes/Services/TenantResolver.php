@@ -51,6 +51,6 @@ class TenantResolver
             }
         }
 
-        $this->tenant->set($membro->instituicao_id, $unidade, $membro->papel->value);
+        $this->tenant->set($membro->instituicao_id, $unidade, $membro->papel->value, $userId);
     }
 }

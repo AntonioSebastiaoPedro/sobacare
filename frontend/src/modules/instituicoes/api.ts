@@ -47,8 +47,8 @@ export function useActualizarPerfil() {
   });
 }
 
-export function useUnidades() {
-  return useQuery({ queryKey: tenantKeys.unidades, queryFn: async () => (await api.get<Data<Unidade[]>>("instituicao/unidades")).data });
+export function useUnidades(enabled = true) {
+  return useQuery({ queryKey: tenantKeys.unidades, queryFn: async () => (await api.get<Data<Unidade[]>>("instituicao/unidades")).data, enabled });
 }
 
 export function useGuardarUnidade() {

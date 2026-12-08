@@ -20,6 +20,8 @@ use Modules\Identidade\Enums\Papel;
  * @property Papel $papel
  * @property bool $activo
  * @property array<string, bool>|null $preferencias_notificacao
+ * @property \Illuminate\Support\Carbon|null $consentimento_em
+ * @property \Illuminate\Support\Carbon|null $ultimo_acesso_em
  */
 #[UseFactory(UserFactory::class)]
 #[Fillable(['nome', 'email', 'telefone', 'password', 'papel', 'activo', 'consentimento_em', 'versao_termos', 'preferencias_notificacao', 'idioma', 'ultimo_acesso_em'])]
@@ -28,6 +30,12 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasUuids, Notifiable;
+
+    /** Os mesmos valores por omissão da migração (o modelo acabado de criar não os relê da BD). */
+    protected $attributes = [
+        'activo' => true,
+        'idioma' => 'pt',
+    ];
 
     protected function casts(): array
     {

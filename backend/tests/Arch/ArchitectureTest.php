@@ -16,7 +16,7 @@ use Modules\Shared\Http\Requests\ApiRequest;
 */
 
 $modules = array_values(array_filter(
-    array_map('basename', glob(base_path('modules/*'), GLOB_ONLYDIR)),
+    array_map('basename', glob(dirname(__DIR__, 2).'/modules/*', GLOB_ONLYDIR)),
     fn (string $module) => $module !== 'Shared',
 ));
 
@@ -24,10 +24,9 @@ arch('o kernel Shared não depende de nenhum módulo')
     ->expect('Modules\Shared')
     ->not->toUse(array_map(fn ($m) => "Modules\\$m", $modules));
 
-arch('as FormRequests estendem a ApiRequest')
-    ->expect('Modules')
+arch('as requests dos módulos estendem a ApiRequest')
+    ->expect(array_map(fn ($m) => "Modules\\$m\\Http\\Requests", $modules))
     ->classes()
-    ->that()->extend(FormRequest::class)
     ->toExtend(ApiRequest::class);
 
 arch('nada de debug esquecido')

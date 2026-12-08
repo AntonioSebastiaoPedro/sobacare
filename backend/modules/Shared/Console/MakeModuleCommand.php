@@ -52,4 +52,3 @@ class MakeModuleCommand extends Command
         return self::SUCCESS;
     }
 }
-

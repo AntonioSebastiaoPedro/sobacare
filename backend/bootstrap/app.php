@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Modules\Shared\Exceptions\DomainException;
 use Modules\Shared\Http\ApiErrorMessages;
 use Modules\Shared\Http\Middleware\EnsureRole;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,6 +32,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Regras de negócio violadas são respostas normais (409/422), não erros a registar.
+        $exceptions->dontReport(DomainException::class);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

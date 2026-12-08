@@ -20,7 +20,7 @@ class RegistoRequest extends ApiRequest
             'email' => ['required', 'email:rfc', 'max:160', 'unique:users,email'],
             'telefone' => ['required', 'string', 'regex:/^\+?244\s?9\d{2}\s?\d{3}\s?\d{3}$/', 'unique:users,telefone'],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
-            'bi' => ['nullable', 'string', 'regex:/^\d{9}[A-Z]{2}\d{3}$/'],
+            'bi' => ['nullable', 'string', 'regex:/^\d{6,9}[A-Z]{2}\d{3}$/'],
             'data_nascimento' => ['nullable', 'date', 'before:today'],
             'sexo' => ['nullable', 'in:M,F'],
             // Lei n.º 22/11: consentimento explícito para o tratamento de dados de saúde.
@@ -32,7 +32,7 @@ class RegistoRequest extends ApiRequest
     {
         return [
             'telefone.regex' => 'Indique um número de telemóvel angolano (ex.: +244 923 000 000).',
-            'bi.regex' => 'O número do B.I. tem 9 algarismos, 2 letras e 3 algarismos (ex.: 001234567LA041).',
+            'bi.regex' => 'O número do B.I. tem algarismos, 2 letras da província e 3 algarismos (ex.: 0029314LA032).',
             'aceita_termos.accepted' => 'Tem de aceitar os termos de uso e a política de privacidade.',
         ];
     }

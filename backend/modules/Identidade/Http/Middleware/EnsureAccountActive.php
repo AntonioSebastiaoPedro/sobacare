@@ -16,7 +16,9 @@ class EnsureAccountActive
 
         if ($user !== null && ! $user->activo) {
             Auth::guard('web')->logout();
-            $request->session()->invalidate();
+            if ($request->hasSession()) {
+                $request->session()->invalidate();
+            }
             abort(403, 'Esta conta está desactivada. Contacte o suporte.');
         }
 

@@ -1,0 +1,16 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+        - modules
+    excludePaths:
+        - modules/*/Tests/*
+    tmpDir: storage/framework/cache/phpstan
+    # As migrações vivem nos módulos: o Larastan lê-as para conhecer as colunas dos modelos.
+    databaseMigrationsPath:
+        - modules/Identidade/Database/Migrations
+    ignoreErrors:
+        - identifier: trait.unused

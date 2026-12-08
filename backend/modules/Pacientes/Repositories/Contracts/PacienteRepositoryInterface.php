@@ -1,0 +1,36 @@
+<?php
+
+namespace Modules\Pacientes\Repositories\Contracts;
+
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use Modules\Pacientes\Models\Paciente;
+use Modules\Shared\Repositories\Contracts\RepositoryInterface;
+
+/**
+ * @extends RepositoryInterface<Paciente>
+ */
+interface PacienteRepositoryInterface extends RepositoryInterface
+{
+    public function proximoProcesso(): string;
+
+    public function titularDoUtilizador(string $userId): ?Paciente;
+
+    /** @return Collection<int, Paciente> titular + dependentes da conta */
+    public function daConta(string $userId): Collection;
+
+    public function findByBi(string $bi): ?Paciente;
+
+    /** @return LengthAwarePaginator<int, Paciente> pacientes conhecidos pela instituição */
+    public function daInstituicao(string $instituicaoId, ?string $pesquisa, ?int $perPage): LengthAwarePaginator;
+
+    public function vinculado(string $pacienteId, string $instituicaoId): bool;
+
+    public function vincular(string $pacienteId, string $instituicaoId): void;
+
+    /**
+     * @param  list<string>  $ids
+     * @return Collection<int, Paciente> com o titular carregado (contactos dos dependentes)
+     */
+    public function findMany(array $ids): Collection;
+}

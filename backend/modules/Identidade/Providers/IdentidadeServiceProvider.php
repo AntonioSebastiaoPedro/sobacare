@@ -6,6 +6,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Modules\Identidade\Contracts\UserDirectory;
@@ -30,6 +31,9 @@ class IdentidadeServiceProvider extends ModuleServiceProvider
         $this->app->make(Router::class)->aliasMiddleware('account.active', EnsureAccountActive::class);
 
         Route::model('utilizador', User::class);
+
+        // Canal privado de cada conta (avisos ao utente: marcação confirmada, cancelada…).
+        Broadcast::channel('utilizador.{userId}', fn (User $user, string $userId) => $user->id === $userId && $user->activo);
 
         // Por e-mail + IP: trava ataques a uma conta sem bloquear uma rede inteira (ex.: NAT de operadora).
         RateLimiter::for('login', fn (Request $request) => [

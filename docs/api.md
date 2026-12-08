@@ -74,3 +74,38 @@ pelo módulo Marcacoes) e o que começa antes de `AGENDA_ANTECEDENCIA_MIN` (60 m
 | GET/POST | `/api/v1/instituicao/agenda/bloqueios` | equipa / admin, recepção | ausências |
 | DELETE | `/api/v1/instituicao/agenda/bloqueios/{id}` | admin | |
 | GET | `/api/v1/instituicao/agenda/vagas` | equipa | `medico_id`, `de`, `ate` |
+
+## Pacientes
+
+| Método | Caminho | Quem | Descrição |
+|---|---|---|---|
+| GET | `/api/v1/utente/pacientes` | utente | o próprio e os dependentes (para quem pode marcar) |
+| GET | `/api/v1/instituicao/pacientes` | equipa | registo central: só pacientes conhecidos pela instituição (`pesquisa`: nome, processo, B.I., telefone) |
+| POST | `/api/v1/instituicao/pacientes` | recepção / admin | registo rápido; um B.I. já existente na rede reaproveita a ficha |
+
+## Marcacoes
+
+Estados: `pendente` (pedido do portal) → `confirmada` → `concluida` | `faltou`; `cancelada` a partir de pendente/confirmada.
+A recepção marca já `confirmada`. Erros: 409 `VAGA_INDISPONIVEL`, 409 `ESTADO_INVALIDO`, 422 `FORA_DO_PRAZO`.
+
+| Método | Caminho | Quem | Descrição |
+|---|---|---|---|
+| GET | `/api/v1/utente/marcacoes` | utente | `tipo` = `proximas` \| `passadas` \| `canceladas` |
+| GET | `/api/v1/utente/marcacoes/resumo` | utente | totais do dashboard |
+| POST | `/api/v1/utente/marcacoes` | utente | `paciente_id`, `medico_id`, `especialidade_id`, `inicio`, `modalidade`, `observacoes`; cabeçalho `Idempotency-Key` |
+| GET | `/api/v1/utente/marcacoes/{id}` | utente | |
+| PATCH | `/api/v1/utente/marcacoes/{id}/cancelar` | utente | `motivo`; até `MARCACOES_PRAZO_ALTERACAO_HORAS` antes |
+| PATCH | `/api/v1/utente/marcacoes/{id}/reagendar` | utente | `inicio` (mesmo médico) |
+| GET | `/api/v1/instituicao/marcacoes` | equipa | `data` ou `de`/`ate`, `medico_id`, `estado` |
+| GET | `/api/v1/instituicao/marcacoes/resumo` | equipa | totais do dia por estado |
+| POST | `/api/v1/instituicao/marcacoes` | recepção / admin | marcação ao balcão (paciente conhecido) |
+| PATCH | `/api/v1/instituicao/marcacoes/{id}/confirmar` | equipa | |
+| PATCH | `/api/v1/instituicao/marcacoes/{id}/cancelar` | equipa | `motivo` obrigatório |
+| PATCH | `/api/v1/instituicao/marcacoes/{id}/reagendar` | equipa | `inicio` |
+| PATCH | `/api/v1/instituicao/marcacoes/{id}/fechar` | equipa | `resultado` = `concluida` \| `faltou` (depois da hora) |
+
+## Tempo real (Reverb)
+
+Evento `.marcacao.actualizada` (`accao`, `id`, `codigo`, `estado`, `inicio`, `medico`, `paciente`) nos canais
+privados `instituicao.{id}` (membros activos) e `utilizador.{id}` (a conta do paciente ou do titular).
+Autorização em `POST /broadcasting/auth` com a sessão (cookie) e o `X-XSRF-TOKEN`.

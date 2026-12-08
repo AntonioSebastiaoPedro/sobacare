@@ -2,6 +2,7 @@
 
 import { CalendarDays, FileText, History, LayoutDashboard, LifeBuoy, Settings, Users } from "lucide-react";
 import type { ReactNode } from "react";
+import { AvisosUtente } from "@/modules/marcacoes/components/avisos-tempo-real";
 import { PortalGuard } from "@/shared/auth/portal-guard";
 import type { NavSection } from "../nav";
 import { PortalShell } from "../portal-shell";
@@ -25,6 +26,7 @@ export function UtenteShell({ children }: { children: ReactNode }) {
   return (
     <PortalGuard portal="utente">
       <PortalShell portal="utente" tag="Utente" nav={nav} papelLabel="Utente SobaCare">
+        <AvisosUtente />
         {children}
       </PortalShell>
     </PortalGuard>

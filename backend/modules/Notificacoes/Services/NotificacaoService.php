@@ -1,0 +1,86 @@
+<?php
+
+namespace Modules\Notificacoes\Services;
+
+use Illuminate\Support\Facades\Log;
+use Modules\Identidade\Contracts\UserDirectory;
+use Modules\Marcacoes\Contracts\DTOs\MarcacaoSummary;
+use Modules\Notificacoes\DTOs\Mensagem;
+use Modules\Notificacoes\Enums\TipoNotificacao;
+use Modules\Notificacoes\Repositories\Contracts\NotificacaoRepositoryInterface;
+use Modules\Notificacoes\Services\Canais\Canal;
+use Throwable;
+
+/**
+ * Envia uma notificação de marcação pelos canais certos:
+ * WhatsApp (primário); SMS só se o WhatsApp estiver desligado nas preferências; e-mail como complemento.
+ * Pacientes sem conta (registados na recepção) recebem por WhatsApp e e-mail, se houver contactos.
+ */
+class NotificacaoService
+{
+    /** @param array<string, Canal> $canais indexados pelo nome */
+    public function __construct(
+        private readonly array $canais,
+        private readonly MensagensDeMarcacao $mensagens,
+        private readonly NotificacaoRepositoryInterface $registo,
+        private readonly UserDirectory $users,
+    ) {}
+
+    public function notificarMarcacao(TipoNotificacao $tipo, MarcacaoSummary $marcacao, ?string $inicioAnterior = null): void
+    {
+        $mensagem = $this->mensagens->para($tipo, $marcacao, $inicioAnterior);
+        $preferencias = $this->preferencias($marcacao->contaUserId);
+
+        $destinos = [];
+        if ($marcacao->pacienteTelefone) {
+            if ($preferencias['whatsapp'] ?? true) {
+                $destinos['whatsapp'] = $marcacao->pacienteTelefone;
+            } elseif ($preferencias['sms'] ?? true) {
+                $destinos['sms'] = $marcacao->pacienteTelefone;
+            }
+        }
+        if ($marcacao->pacienteEmail && ($preferencias['email'] ?? true)) {
+            $destinos['email'] = $marcacao->pacienteEmail;
+        }
+
+        foreach ($destinos as $canal => $destino) {
+            $this->enviar($canal, $destino, $mensagem, $tipo, $marcacao);
+        }
+    }
+
+    private function enviar(string $canal, string $destino, Mensagem $mensagem, TipoNotificacao $tipo, MarcacaoSummary $marcacao): void
+    {
+        if ($this->registo->jaEnviada($marcacao->id, $tipo->value, $canal)) {
+            return;
+        }
+
+        try {
+            $this->canais[$canal]->enviar($destino, $mensagem);
+            $estado = 'enviada';
+            $erro = null;
+        } catch (Throwable $e) {
+            // Um canal em baixo não impede os outros; fica registado para o suporte.
+            Log::warning("Falha ao enviar {$tipo->value} por {$canal}: {$e->getMessage()}");
+            $estado = 'falhou';
+            $erro = mb_substr($e->getMessage(), 0, 250);
+        }
+
+        $this->registo->create([
+            'user_id' => $marcacao->contaUserId,
+            'canal' => $canal,
+            'destino' => $destino,
+            'tipo' => $tipo->value,
+            'referencia_id' => $marcacao->id,
+            'estado' => $estado,
+            'erro' => $erro,
+        ]);
+    }
+
+    /** @return array<string, bool> */
+    private function preferencias(?string $userId): array
+    {
+        $conta = $userId !== null ? $this->users->find($userId) : null;
+
+        return $conta === null ? [] : $conta->preferenciasNotificacao;
+    }
+}

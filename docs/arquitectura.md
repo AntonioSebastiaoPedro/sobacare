@@ -20,6 +20,11 @@ browser ──► Next.js (frontend/, :3000) ──rewrites /api /sanctum /broad
   O middleware `tenant` (portal da instituição) preenche o `TenantContext` e o trait `BelongsToInstituicao`
   limita as consultas a essa instituição.
 - **IDs**: UUID v7 (`HasUuids`) em todas as tabelas de domínio: ordenáveis e prontos para serviços separados.
+- **Marcações sem duplicados** (secção 8.3): a reserva corre numa transacção com `pg_advisory_xact_lock` por médico
+  e volta a pedir a vaga à Agenda; um índice único parcial `(medico_id, inicio) WHERE estado IN (pendente, confirmada)`
+  é a última garantia (violação → 409); `Idempotency-Key` evita duplicados por repetição do pedido.
+- **Eventos de domínio** (`Marcacoes\Events\*`) levam um `MarcacaoSummary` com os nomes já resolvidos; os outros
+  módulos reagem (Notificacoes na fila, aviso em tempo real) sem consultar as tabelas de Marcacoes.
 - **Tempo real**: Reverb. Em desenvolvimento o browser liga-se directamente ao contentor (`REVERB_HOST_PORT`),
   porque os rewrites do Next não encaminham WebSocket.
 

@@ -3,6 +3,8 @@
 namespace Modules\Instituicoes\Providers;
 
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Broadcast;
+use Modules\Instituicoes\Broadcasting\InstituicaoChannel;
 use Modules\Instituicoes\Contracts\InstituicaoDirectory;
 use Modules\Instituicoes\Http\Middleware\ResolveTenant;
 use Modules\Instituicoes\Repositories\Contracts\DepartamentoRepositoryInterface;
@@ -31,5 +33,8 @@ class InstituicoesServiceProvider extends ModuleServiceProvider
     protected function bootModule(): void
     {
         $this->app->make(Router::class)->aliasMiddleware('tenant', ResolveTenant::class);
+
+        // Tempo real da recepção (marcações novas, confirmadas, canceladas…).
+        Broadcast::channel('instituicao.{instituicaoId}', InstituicaoChannel::class);
     }
 }

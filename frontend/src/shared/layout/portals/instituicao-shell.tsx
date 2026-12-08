@@ -18,6 +18,7 @@ import {
   Users,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { AvisosInstituicao } from "@/modules/marcacoes/components/avisos-tempo-real";
 import { InstituicaoSelector } from "@/modules/instituicoes/components/instituicao-selector";
 import { TenantProvider, useTenantOptional } from "@/modules/instituicoes/components/tenant-provider";
 import { PortalGuard } from "@/shared/auth/portal-guard";
@@ -71,6 +72,7 @@ export function InstituicaoShell({ children }: { children: ReactNode }) {
           </PortalShell>
         )}
       >
+        <AvisosInstituicao />
         {children}
       </TenantProvider>
     </PortalGuard>

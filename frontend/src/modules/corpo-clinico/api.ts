@@ -93,3 +93,13 @@ export function useMedicosGlobais(filtro: { pesquisa?: string; especialidade_id?
     placeholderData: keepPreviousData,
   });
 }
+
+/** Pesquisa pública de médicos (portal do utente). */
+export function usePesquisaMedicos(filtro: { especialidade_id?: string; pesquisa?: string; provincia?: string; teleconsulta?: boolean }, enabled = true) {
+  return useQuery({
+    queryKey: ["medicos-publicos", filtro],
+    queryFn: () => api.get<Paginated<MedicoPublico>>("medicos", { ...filtro, per_page: 30 }),
+    enabled,
+    placeholderData: keepPreviousData,
+  });
+}

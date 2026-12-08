@@ -1,0 +1,43 @@
+<?php
+
+namespace Modules\Marcacoes\Repositories\Contracts;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use Modules\Marcacoes\DTOs\FiltroMarcacoesData;
+use Modules\Marcacoes\Models\Marcacao;
+use Modules\Shared\Repositories\Contracts\RepositoryInterface;
+
+/**
+ * @extends RepositoryInterface<Marcacao>
+ */
+interface MarcacaoRepositoryInterface extends RepositoryInterface
+{
+    /** Serializa as reservas do mesmo médico até ao fim da transacção (pg_advisory_xact_lock). */
+    public function bloquearAgendaDoMedico(string $medicoId): void;
+
+    public function findSemContexto(string $id): ?Marcacao;
+
+    public function findPorIdempotencia(string $userId, string $chave): ?Marcacao;
+
+    public function codigoExiste(string $codigo): bool;
+
+    /** @return Collection<int, Marcacao> activas do médico que tocam o intervalo (sem contexto) */
+    public function activasDoMedico(string $medicoId, CarbonImmutable $de, CarbonImmutable $ate): Collection;
+
+    /** @return LengthAwarePaginator<int, Marcacao> respeita o contexto quando existe */
+    public function paginate(FiltroMarcacoesData $filtro): LengthAwarePaginator;
+
+    /** @return array<string, int> estado => total, na instituição do contexto */
+    public function contagemPorEstado(CarbonImmutable $de, CarbonImmutable $ate, ?string $unidadeId): array;
+
+    /** @return Collection<int, Marcacao> a lembrar: activas a começar até $ate e ainda sem lembrete (sem contexto) */
+    public function paraLembrete(CarbonImmutable $ate): Collection;
+
+    /**
+     * @param  list<string>  $pacienteIds
+     * @return Collection<int, Marcacao>
+     */
+    public function dosPacientes(array $pacienteIds): Collection;
+}

@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError, type Paginated } from "@/shared/api/client";
+import { desligarEcho } from "@/shared/realtime/echo";
 import type { EntrarInput, RecuperarInput, RedefinirInput, RegistoInput } from "./schemas";
 import type { Papel, User } from "./types";
 
@@ -44,6 +45,7 @@ export function useSair() {
   return useMutation({
     mutationFn: () => api.post<void>("auth/sair"),
     onSettled: () => {
+      desligarEcho();
       qc.clear();
       qc.setQueryData(identidadeKeys.eu, null);
     },

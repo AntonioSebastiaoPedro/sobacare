@@ -1,0 +1,86 @@
+<?php
+
+namespace Modules\Pacientes\Repositories\Eloquent;
+
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Modules\Pacientes\Models\Paciente;
+use Modules\Pacientes\Repositories\Contracts\PacienteRepositoryInterface;
+use Modules\Shared\Repositories\Eloquent\BaseRepository;
+
+/**
+ * @extends BaseRepository<Paciente>
+ */
+class PacienteRepository extends BaseRepository implements PacienteRepositoryInterface
+{
+    protected function model(): string
+    {
+        return Paciente::class;
+    }
+
+    public function proximoProcesso(): string
+    {
+        $numero = (int) DB::selectOne("select nextval('pacientes_processo_seq') as n")->n;
+
+        return 'SOBA-'.str_pad((string) $numero, 6, '0', STR_PAD_LEFT);
+    }
+
+    public function titularDoUtilizador(string $userId): ?Paciente
+    {
+        return $this->query()->where('user_id', $userId)->whereNull('titular_id')->first();
+    }
+
+    public function daConta(string $userId): Collection
+    {
+        $titular = $this->titularDoUtilizador($userId);
+        if ($titular === null) {
+            return new Collection;
+        }
+
+        return $this->query()
+            ->where(fn (Builder $q) => $q->whereKey($titular->id)->orWhere('titular_id', $titular->id))
+            ->orderByRaw('titular_id is not null')
+            ->orderBy('nome')
+            ->get();
+    }
+
+    public function findByBi(string $bi): ?Paciente
+    {
+        return $this->query()->where('bi', $bi)->first();
+    }
+
+    public function daInstituicao(string $instituicaoId, ?string $pesquisa, ?int $perPage): LengthAwarePaginator
+    {
+        return $this->query()
+            ->whereExists(fn ($q) => $q->selectRaw('1')->from('paciente_instituicao')
+                ->whereColumn('paciente_instituicao.paciente_id', 'pacientes.id')
+                ->where('paciente_instituicao.instituicao_id', $instituicaoId))
+            ->when($pesquisa, function (Builder $q, string $termo) {
+                $like = '%'.mb_strtolower($termo).'%';
+                $q->where(fn (Builder $w) => $w
+                    ->whereRaw('lower(nome) like ?', [$like])
+                    ->orWhere('processo', 'like', '%'.mb_strtoupper($termo).'%')
+                    ->orWhere('bi', 'like', '%'.mb_strtoupper($termo).'%')
+                    ->orWhere('telefone', 'like', '%'.preg_replace('/\s+/', '', $termo).'%'));
+            })
+            ->orderBy('nome')
+            ->paginate($this->perPage($perPage, 20));
+    }
+
+    public function vinculado(string $pacienteId, string $instituicaoId): bool
+    {
+        return DB::table('paciente_instituicao')->where(['paciente_id' => $pacienteId, 'instituicao_id' => $instituicaoId])->exists();
+    }
+
+    public function vincular(string $pacienteId, string $instituicaoId): void
+    {
+        DB::table('paciente_instituicao')->insertOrIgnore(['paciente_id' => $pacienteId, 'instituicao_id' => $instituicaoId, 'created_at' => now()]);
+    }
+
+    public function findMany(array $ids): Collection
+    {
+        return $this->query()->with('titular')->whereIn('id', $ids)->get();
+    }
+}

@@ -10,6 +10,10 @@ return [
         'sms_driver' => env('NOTIFY_SMS_DRIVER', 'log'),
         'lembrete_horas' => (int) env('APPOINTMENT_REMINDER_HOURS', 24),
     ],
+    'marcacoes' => [
+        // Até quantas horas antes o utente pode cancelar ou reagendar pelo portal.
+        'prazo_alteracao_horas' => (int) env('MARCACOES_PRAZO_ALTERACAO_HORAS', 2),
+    ],
     'agenda' => [
         // Antecedência mínima (minutos) para marcar uma vaga: não se oferecem horários "para daqui a 5 minutos".
         'antecedencia_min' => (int) env('AGENDA_ANTECEDENCIA_MIN', 60),

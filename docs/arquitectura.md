@@ -49,6 +49,12 @@ src/
 
 - Next 16.5: `middleware.ts` chama-se agora `proxy.ts`; `cacheComponents` está ligado, por isso componentes que
   usam `useSearchParams` ficam dentro de `<Suspense>`.
+- As páginas dos portais exportam `instant = false`: o `PortalGuard` (e o `TenantProvider` no portal da instituição)
+  só renderiza o conteúdo no cliente depois de confirmar a sessão e a instituição, o que a validação de
+  "instant navigation" do Next 16.3+ assinalaria como segmento não renderizado.
+- Portal da instituição: o `TenantProvider` escolhe a instituição (guardada no `localStorage`) e envia-a em todos os
+  pedidos (`X-Instituicao`); as queries dessa área começam por `["instituicao", …]` e são limpas ao trocar.
+- Mensagens de validação em português (`backend/lang/pt`, do laravel-lang, com os nomes dos nossos campos em `attributes`).
 - shadcn/ui (preset radix-nova) com os componentes em `src/shared/ui`. O `cn()` é o clássico
   (`clsx` + `tailwind-merge`, `src/shared/lib/utils.ts`): depois de `npx shadcn add`, trocar `from "cn"` por
   `from "@/shared/lib/utils"`.

@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, ApiError } from "@/shared/api/client";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, ApiError, type Paginated } from "@/shared/api/client";
 import type { EntrarInput, RecuperarInput, RedefinirInput, RegistoInput } from "./schemas";
-import type { User } from "./types";
+import type { Papel, User } from "./types";
 
 export const identidadeKeys = {
   eu: ["identidade", "eu"] as const,
@@ -59,5 +59,31 @@ export function useRecuperarSenha() {
 export function useRedefinirSenha() {
   return useMutation({
     mutationFn: (input: RedefinirInput) => api.post<{ message: string }>("auth/redefinir-senha", input),
+  });
+}
+
+// ---------- Super-admin ----------
+
+export interface FiltroUtilizadores {
+  pesquisa?: string;
+  papel?: Papel;
+  activo?: boolean;
+  page?: number;
+}
+
+export function useUtilizadores(filtro: FiltroUtilizadores) {
+  return useQuery({
+    queryKey: ["admin", "utilizadores", filtro],
+    queryFn: () => api.get<Paginated<User>>("admin/utilizadores", { ...filtro }),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useAlterarEstadoUtilizador() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, activo }: { id: string; activo: boolean }) =>
+      (await api.patch<{ data: User }>(`admin/utilizadores/${id}/estado`, { activo })).data,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "utilizadores"] }),
   });
 }

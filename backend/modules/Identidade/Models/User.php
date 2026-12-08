@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Modules\Identidade\Database\Factories\UserFactory;
 use Modules\Identidade\Enums\Papel;
 
@@ -20,8 +21,8 @@ use Modules\Identidade\Enums\Papel;
  * @property Papel $papel
  * @property bool $activo
  * @property array<string, bool>|null $preferencias_notificacao
- * @property \Illuminate\Support\Carbon|null $consentimento_em
- * @property \Illuminate\Support\Carbon|null $ultimo_acesso_em
+ * @property Carbon|null $consentimento_em
+ * @property Carbon|null $ultimo_acesso_em
  */
 #[UseFactory(UserFactory::class)]
 #[Fillable(['nome', 'email', 'telefone', 'password', 'papel', 'activo', 'consentimento_em', 'versao_termos', 'preferencias_notificacao', 'idioma', 'ultimo_acesso_em'])]

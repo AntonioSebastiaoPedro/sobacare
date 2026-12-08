@@ -1,0 +1,35 @@
+<?php
+
+namespace Modules\Instituicoes\Repositories\Contracts;
+
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use Modules\Instituicoes\DTOs\FiltroInstituicoesData;
+use Modules\Instituicoes\Models\Instituicao;
+use Modules\Shared\Repositories\Contracts\RepositoryInterface;
+
+/**
+ * @extends RepositoryInterface<Instituicao>
+ */
+interface InstituicaoRepositoryInterface extends RepositoryInterface
+{
+    public function slugExists(string $slug): bool;
+
+    /** Instituição activa com as unidades activas (página pública). */
+    public function findActivaBySlug(string $slug): ?Instituicao;
+
+    /** @return LengthAwarePaginator<int, Instituicao> */
+    public function paginate(FiltroInstituicoesData $filtro): LengthAwarePaginator;
+
+    /** @return LengthAwarePaginator<int, Instituicao> só activas (pesquisa pública) */
+    public function paginateActivas(FiltroInstituicoesData $filtro): LengthAwarePaginator;
+
+    /** @return array<string, int> estado => total */
+    public function contagemPorEstado(): array;
+
+    /**
+     * @param  list<string>  $ids
+     * @return Collection<int, Instituicao>
+     */
+    public function findMany(array $ids): Collection;
+}

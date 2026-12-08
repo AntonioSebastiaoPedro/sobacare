@@ -10,6 +10,12 @@ return [
         'sms_driver' => env('NOTIFY_SMS_DRIVER', 'log'),
         'lembrete_horas' => (int) env('APPOINTMENT_REMINDER_HOURS', 24),
     ],
+    // As 21 províncias de Angola (divisão político-administrativa de 2024).
+    'provincias' => [
+        'Bengo', 'Benguela', 'Bié', 'Cabinda', 'Cuando', 'Cubango', 'Cuanza Norte', 'Cuanza Sul', 'Cunene',
+        'Huambo', 'Huíla', 'Icolo e Bengo', 'Luanda', 'Lunda Norte', 'Lunda Sul', 'Malanje', 'Moxico',
+        'Moxico Leste', 'Namibe', 'Uíge', 'Zaire',
+    ],
     'seed' => [
         'superadmin_email' => env('SEED_SUPERADMIN_EMAIL', 'root@sobacare.ao'),
         'superadmin_password' => env('SEED_SUPERADMIN_PASSWORD', 'password'),

@@ -7,6 +7,9 @@ import { Button } from "@/shared/ui/button";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
+// Área autenticada: o conteúdo só aparece no cliente depois de confirmada a sessão (PortalGuard).
+export const instant = false;
+
 export default function UtenteDashboardPage() {
   return (
     <>

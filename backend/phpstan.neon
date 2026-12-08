@@ -12,5 +12,7 @@ parameters:
     # As migrações vivem nos módulos: o Larastan lê-as para conhecer as colunas dos modelos.
     databaseMigrationsPath:
         - modules/Identidade/Database/Migrations
+        - modules/Instituicoes/Database/Migrations
+    reportUnmatchedIgnoredErrors: false
     ignoreErrors:
         - identifier: trait.unused

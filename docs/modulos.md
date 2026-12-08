@@ -19,6 +19,8 @@ modules/<Nome>/
   Tests/{Feature,Unit}/
 ```
 
+Contrato público de cada módulo pronto: `Identidade\Contracts\UserDirectory`, `Instituicoes\Contracts\InstituicaoDirectory`.
+
 Criar: `make module name=Faturacao` e acrescentar o nome a `config/modules.php`.
 Com Larastan, acrescentar também `modules/<Nome>/Database/Migrations` a `databaseMigrationsPath` (`phpstan.neon`).
 
@@ -50,7 +52,7 @@ módulos que os usam e trocar os eventos locais por mensagens (fila Redis/Rabbit
 |---|---|
 | Shared | kernel |
 | Identidade | ✅ utilizadores, sessão, conta, consentimento |
-| Instituicoes | instituições, planos, unidades, departamentos, equipa, aprovação |
+| Instituicoes | ✅ instituições, planos, unidades, departamentos, equipa, adesão e aprovação, middleware `tenant` |
 | CorpoClinico | especialidades, médicos |
 | Agenda | horários, bloqueios, vagas (`AgendaProvider`: nativo/standalone; HIS no futuro) |
 | Pacientes | ficha do utente, dependentes (família), registo central |

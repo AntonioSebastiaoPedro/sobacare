@@ -5,6 +5,9 @@ import { StatCard } from "@/shared/components/stat-card";
 
 export const metadata: Metadata = { title: "Painel de Controlo" };
 
+// Área autenticada: o conteúdo só aparece no cliente depois de confirmada a sessão (PortalGuard).
+export const instant = false;
+
 export default function InstituicaoPainelPage() {
   return (
     <>

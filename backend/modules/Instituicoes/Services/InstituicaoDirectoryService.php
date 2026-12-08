@@ -1,0 +1,88 @@
+<?php
+
+namespace Modules\Instituicoes\Services;
+
+use Modules\Instituicoes\Contracts\DTOs\InstituicaoSummary;
+use Modules\Instituicoes\Contracts\DTOs\UnidadeSummary;
+use Modules\Instituicoes\Contracts\InstituicaoDirectory;
+use Modules\Instituicoes\Models\Instituicao;
+use Modules\Instituicoes\Models\Unidade;
+use Modules\Instituicoes\Repositories\Contracts\InstituicaoRepositoryInterface;
+use Modules\Instituicoes\Repositories\Contracts\UnidadeRepositoryInterface;
+
+/** Implementação local do contrato público InstituicaoDirectory. */
+class InstituicaoDirectoryService implements InstituicaoDirectory
+{
+    public function __construct(
+        private readonly InstituicaoRepositoryInterface $instituicoes,
+        private readonly UnidadeRepositoryInterface $unidades,
+    ) {}
+
+    public function find(string $id): ?InstituicaoSummary
+    {
+        $instituicao = $this->instituicoes->find($id);
+
+        return $instituicao ? $this->summary($instituicao) : null;
+    }
+
+    public function findMany(array $ids): array
+    {
+        return $this->instituicoes->findMany(array_values(array_unique($ids)))
+            ->mapWithKeys(fn (Instituicao $i) => [$i->id => $this->summary($i)])
+            ->all();
+    }
+
+    public function isActiva(string $id): bool
+    {
+        return (bool) $this->instituicoes->find($id)?->isActiva();
+    }
+
+    public function findUnidade(string $unidadeId): ?UnidadeSummary
+    {
+        $unidade = $this->unidades->findSemContexto($unidadeId);
+
+        return $unidade ? $this->unidadeSummary($unidade) : null;
+    }
+
+    public function findUnidades(array $ids): array
+    {
+        return $this->unidades->findManySemContexto(array_values(array_unique($ids)))
+            ->mapWithKeys(fn (Unidade $u) => [$u->id => $this->unidadeSummary($u)])
+            ->all();
+    }
+
+    public function unidadePertence(string $instituicaoId, string $unidadeId): bool
+    {
+        $unidade = $this->unidades->findSemContexto($unidadeId);
+
+        return $unidade !== null && $unidade->activa && $unidade->instituicao_id === $instituicaoId;
+    }
+
+    private function summary(Instituicao $i): InstituicaoSummary
+    {
+        return new InstituicaoSummary(
+            id: $i->id,
+            nome: $i->nome,
+            slug: $i->slug,
+            tipo: $i->tipo->value,
+            provincia: $i->provincia,
+            municipio: $i->municipio,
+            plano: $i->plano->value,
+            modoConectividade: $i->modo_conectividade->value,
+            estado: $i->estado->value,
+        );
+    }
+
+    private function unidadeSummary(Unidade $u): UnidadeSummary
+    {
+        return new UnidadeSummary(
+            id: $u->id,
+            instituicaoId: $u->instituicao_id,
+            nome: $u->nome,
+            provincia: $u->provincia,
+            municipio: $u->municipio,
+            endereco: $u->endereco,
+            activa: $u->activa,
+        );
+    }
+}

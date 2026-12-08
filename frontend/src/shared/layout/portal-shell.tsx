@@ -38,7 +38,7 @@ interface PortalShellProps {
   /** Conteúdo à esquerda da topbar (ex.: selector de unidade). */
   topbarStart?: ReactNode;
   /** Subtítulo do utilizador (ex.: "Recepção", "Utente SobaCare"). */
-  papelLabel?: string;
+  papelLabel?: ReactNode;
   sidebarFooter?: ReactNode;
   children: ReactNode;
 }

@@ -3,7 +3,6 @@
 import {
   Activity,
   BookOpen,
-  Building2,
   CalendarDays,
   CreditCard,
   FileText,
@@ -19,6 +18,8 @@ import {
   Users,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { InstituicaoSelector } from "@/modules/instituicoes/components/instituicao-selector";
+import { TenantProvider, useTenantOptional } from "@/modules/instituicoes/components/tenant-provider";
 import { PortalGuard } from "@/shared/auth/portal-guard";
 import type { NavSection } from "../nav";
 import { PortalShell } from "../portal-shell";
@@ -56,21 +57,22 @@ const nav: NavSection[] = [
   { title: "Suporte", items: [{ label: "Suporte", href: "/instituicao/suporte", icon: LifeBuoy }] },
 ];
 
+function PapelLabel() {
+  return useTenantOptional()?.pertenca.papel_label ?? null;
+}
+
 export function InstituicaoShell({ children }: { children: ReactNode }) {
   return (
     <PortalGuard portal="instituicao">
-      <PortalShell
-        portal="instituicao"
-        tag="Standalone"
-        nav={nav}
-        topbarStart={
-          <span className="flex items-center gap-2 truncate rounded-lg border px-3 py-1.5 text-sm font-medium">
-            <Building2 className="size-4 text-primary" /> Instituição
-          </span>
-        }
+      <TenantProvider
+        shell={(conteudo) => (
+          <PortalShell portal="instituicao" tag="Standalone" nav={nav} topbarStart={<InstituicaoSelector />} papelLabel={<PapelLabel />}>
+            {conteudo}
+          </PortalShell>
+        )}
       >
         {children}
-      </PortalShell>
+      </TenantProvider>
     </PortalGuard>
   );
 }

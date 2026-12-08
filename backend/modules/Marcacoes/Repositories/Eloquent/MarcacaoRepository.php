@@ -53,6 +53,18 @@ class MarcacaoRepository extends BaseRepository implements MarcacaoRepositoryInt
             ->get(['id', 'inicio', 'fim']);
     }
 
+    public function futurasActivasDoMedico(string $medicoId, CarbonImmutable $de, CarbonImmutable $ate): Collection
+    {
+        return $this->query()->withoutGlobalScopes()
+            ->where('medico_id', $medicoId)
+            ->whereIn('estado', EstadoMarcacao::activas())
+            ->where('inicio', '<', $ate)
+            ->where('fim', '>', $de)
+            ->where('inicio', '>', now())
+            ->orderBy('inicio')
+            ->get();
+    }
+
     public function paginate(FiltroMarcacoesData $filtro): LengthAwarePaginator
     {
         return $this->query()

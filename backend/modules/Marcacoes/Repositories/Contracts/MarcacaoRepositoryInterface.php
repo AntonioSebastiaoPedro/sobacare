@@ -26,6 +26,9 @@ interface MarcacaoRepositoryInterface extends RepositoryInterface
     /** @return Collection<int, Marcacao> activas do médico que tocam o intervalo (sem contexto) */
     public function activasDoMedico(string $medicoId, CarbonImmutable $de, CarbonImmutable $ate): Collection;
 
+    /** @return Collection<int, Marcacao> activas do médico, ainda por começar, que tocam o intervalo (sem contexto) */
+    public function futurasActivasDoMedico(string $medicoId, CarbonImmutable $de, CarbonImmutable $ate): Collection;
+
     /** @return LengthAwarePaginator<int, Marcacao> respeita o contexto quando existe */
     public function paginate(FiltroMarcacoesData $filtro): LengthAwarePaginator;
 

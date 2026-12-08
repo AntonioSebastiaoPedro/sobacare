@@ -10,6 +10,7 @@ use Modules\Instituicoes\Enums\PapelMembro;
 use Modules\Instituicoes\Models\Instituicao;
 use Modules\Instituicoes\Models\Unidade;
 use Modules\Instituicoes\Repositories\Contracts\InstituicaoRepositoryInterface;
+use Modules\Instituicoes\Repositories\Contracts\MembroRepositoryInterface;
 use Modules\Instituicoes\Repositories\Contracts\UnidadeRepositoryInterface;
 
 /** Implementação local do contrato público InstituicaoDirectory. */
@@ -19,6 +20,7 @@ class InstituicaoDirectoryService implements InstituicaoDirectory
         private readonly InstituicaoRepositoryInterface $instituicoes,
         private readonly UnidadeRepositoryInterface $unidades,
         private readonly EquipaService $equipa,
+        private readonly MembroRepositoryInterface $membros,
     ) {}
 
     public function garantirMembro(string $instituicaoId, string $nome, string $email, ?string $telefone, string $papel): string
@@ -92,6 +94,11 @@ class InstituicaoDirectoryService implements InstituicaoDirectory
         return $this->unidades->findManySemContexto(array_values(array_unique($ids)))
             ->mapWithKeys(fn (Unidade $u) => [$u->id => $this->unidadeSummary($u)])
             ->all();
+    }
+
+    public function administradoresDe(string $instituicaoId): array
+    {
+        return $this->membros->userIdsActivosComPapel($instituicaoId, PapelMembro::Admin);
     }
 
     public function unidadePertence(string $instituicaoId, string $unidadeId): bool

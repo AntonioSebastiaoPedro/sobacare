@@ -37,7 +37,7 @@ as fases pós-MVP.
 | Módulos de backend | 11 (Shared + 10 de domínio) |
 | Rotas da API (`/api/v1`) | 101 — públicas/conta 23 · utente 12 · instituição 45 · admin 21 |
 | Páginas do frontend | 41 (3 portais + páginas públicas e de autenticação) |
-| Testes automáticos (Pest) | 120 — 75 de funcionalidades + 45 de regras de arquitectura |
+| Testes automáticos (Pest) | 124 — 79 de funcionalidades + 45 de regras de arquitectura |
 | Análise estática | Larastan nível 5 sem erros · Pint · ESLint · `tsc` sem erros |
 | Portais | Utente (roxo) · Instituição/Standalone (verde-azulado) · Super-Admin (roxo, sidebar escura) |
 
@@ -47,7 +47,7 @@ e-mail e WhatsApp/SMS (estes dois ainda em modo `log`); o super-admin aprova ins
 dashboard, exporta relatórios, consulta a auditoria e responde a tickets de suporte.
 
 **O que impede o lançamento hoje:** ver a secção 8 (páginas legais, fornecedores de WhatsApp/SMS e e-mail,
-deploy de produção testado, avisos por e-mail de aprovação de instituições, validação visual e E2E).
+deploy de produção testado, validação visual e E2E).
 
 ---
 
@@ -146,7 +146,8 @@ Copiados do projecto galeria-eventos e adaptados. Pormenor em `docs/comandos-mak
 - ✅ Pesquisa pública de instituições activas e página pública por `slug`.
 - ✅ Canal privado `instituicao.{id}` (só membros activos de instituições activas).
 - ✅ Contrato `InstituicaoDirectory`: procurar, unidades, `garantirMembro`, estatísticas, `todas`.
-- 🟡 **A aprovação, rejeição ou suspensão não envia e-mail ao responsável**, e o super-admin não é avisado de novas adesões (ver 8.4).
+- ✅ Avisos por e-mail: os administradores activos da instituição recebem a aprovação, a rejeição e a suspensão (com o
+  motivo) e a reactivação; os super-admins activos recebem cada novo pedido de adesão.
 - 🟡 Sem logótipo ou fotografias da instituição; sem coordenadas ou mapa.
 
 ### 3.4 CorpoClinico ✅
@@ -169,7 +170,9 @@ Copiados do projecto galeria-eventos e adaptados. Pormenor em `docs/comandos-mak
 - ✅ Cálculo de vagas (`NativeAgendaProvider`): turnos menos ausências, menos consultas activas, menos o que começa
   em menos de `AGENDA_ANTECEDENCIA_MIN` (60 min). Pedidos de até 62 dias.
 - ✅ Contratos `AgendaProvider` (fonte de vagas; preparado para o modo API) e `OcupacaoProvider`.
-- 🟡 **Registar uma ausência não cancela nem avisa as consultas já marcadas nesse período.**
+- ✅ Registar uma ausência dispara `AusenciaRegistada`: os pacientes das consultas activas e ainda por começar nesse
+  período são avisados (WhatsApp/SMS e e-mail), com convite para reagendar.
+- 🟡 A ausência não cancela nem remarca as consultas afectadas (fica com a instituição), e a recepção não vê quantas foram afectadas ao registá-la.
 - 🟡 Sem feriados nacionais automáticos.
 - 🟡 Sem capacidade por gabinete nem limite de consultas por dia.
 - 🔜 `ApiAgendaProvider` (vagas vindas do sistema da instituição): ver 10.1.
@@ -217,9 +220,12 @@ Copiados do projecto galeria-eventos e adaptados. Pormenor em `docs/comandos-mak
 - ✅ Canais: e-mail (real, via SMTP ou Mailpit), WhatsApp e SMS.
   - Escolha por preferências: WhatsApp principal, SMS só como reserva, e-mail complementar.
   - Pacientes sem conta recebem por WhatsApp e e-mail.
-- ✅ Avisos de marcações: pedido recebido, consulta marcada ou confirmada, cancelada, reagendada, lembrete.
+- ✅ Avisos de marcações: pedido recebido, consulta marcada ou confirmada, cancelada, reagendada, lembrete,
+  médico ausente na data da consulta.
   Corre na fila, com 3 tentativas; o envio fica registado e não se repete.
 - ✅ Aviso por e-mail quando o suporte responde a um ticket.
+- ✅ Avisos por e-mail de adesões (aos super-admins) e de mudança de estado da instituição (aos administradores).
+  São avisos de serviço: não dependem das preferências. Os listeners correm na fila depois do commit.
 - 🟡 **WhatsApp e SMS usam o driver `log`**: não enviam de verdade (ver 8.2).
 - 🟡 Sem notificações dentro da aplicação (sino) nem push.
 - 🟡 Sem modelos de mensagem editáveis pelo super-admin; sem estatísticas de entrega por canal.
@@ -476,10 +482,10 @@ Referência: *Modelo de Negócios MVP SobaCare V1.1*.
 - [ ] Auditar a exportação de dados, a correcção de fichas e o acesso a fichas pelas instituições.
 - [ ] Rever o consentimento quando os termos mudam (nova versão → pedir de novo).
 
-### 8.4 Avisos que faltam ⏳
-- [ ] E-mail ao responsável quando a instituição é **aprovada, rejeitada ou suspensa** (o evento já existe).
-- [ ] Aviso ao super-admin de **nova adesão**.
-- [ ] Aviso ao paciente quando uma **ausência do médico** coincide com uma consulta marcada (hoje não acontece nada).
+### 8.4 Avisos que faltam ✅
+- [x] E-mail aos administradores quando a instituição é **aprovada, rejeitada, suspensa ou reactivada**.
+- [x] Aviso aos super-admins de **nova adesão**.
+- [x] Aviso ao paciente quando uma **ausência do médico** coincide com uma consulta marcada.
 
 ### 8.5 Produção e operação ⏳
 - [ ] Primeiro deploy na VPS (`.env` de produção, Caddy/TLS, `make deploy`).
@@ -503,7 +509,7 @@ Referência: *Modelo de Negócios MVP SobaCare V1.1*.
 Coisas que funcionam, mas estão incompletas. Algumas já estão referidas nas secções 3 a 6.
 
 **Marcações e agenda**
-- Ausência do médico não cancela nem avisa as consultas afectadas.
+- Ausência do médico avisa os pacientes, mas não cancela nem remarca as consultas afectadas.
 - Sem confirmação automática opcional nem prazo de confirmação pela instituição.
 - Sem lista de espera nem aviso de vaga que vagou.
 - A duração definida na especialidade não alimenta os turnos.

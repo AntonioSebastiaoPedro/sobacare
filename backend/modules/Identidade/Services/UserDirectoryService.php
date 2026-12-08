@@ -58,6 +58,14 @@ class UserDirectoryService implements UserDirectory
         return $this->summary($user);
     }
 
+    public function superAdmins(): array
+    {
+        return $this->users->activosComPapel(Papel::SuperAdmin)
+            ->map(fn (User $user) => $this->summary($user))
+            ->values()
+            ->all();
+    }
+
     public function estatisticasGlobais(): array
     {
         return $this->users->estatisticas();

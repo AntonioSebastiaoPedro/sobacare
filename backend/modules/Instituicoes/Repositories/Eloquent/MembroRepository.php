@@ -55,4 +55,16 @@ class MembroRepository extends BaseRepository implements MembroRepositoryInterfa
             ->where('activo', true)
             ->count();
     }
+
+    public function userIdsActivosComPapel(string $instituicaoId, PapelMembro $papel): array
+    {
+        /** @var list<string> */
+        return $this->query()->withoutGlobalScopes()
+            ->where('instituicao_id', $instituicaoId)
+            ->where('papel', $papel)
+            ->where('activo', true)
+            ->pluck('user_id')
+            ->values()
+            ->all();
+    }
 }

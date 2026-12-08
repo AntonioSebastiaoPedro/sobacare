@@ -12,6 +12,14 @@ interface MarcacaoDirectory
     public function find(string $marcacaoId): ?MarcacaoSummary;
 
     /**
+     * Consultas activas (pendentes ou confirmadas), ainda por começar, do médico que tocam o intervalo
+     * (ex.: as afectadas por uma ausência).
+     *
+     * @return list<MarcacaoSummary>
+     */
+    public function activasDoMedicoEntre(string $medicoId, CarbonImmutable $de, CarbonImmutable $ate): array;
+
+    /**
      * @param  list<string>  $pacienteIds
      * @return list<MarcacaoSummary>
      */

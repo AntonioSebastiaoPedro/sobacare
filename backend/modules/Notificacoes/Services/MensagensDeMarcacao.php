@@ -51,6 +51,16 @@ class MensagensDeMarcacao
                 "SobaCare lembra: consulta {$quando}, {$m->especialidadeNome} com {$m->medicoNome}. Local: {$onde}.",
                 'Ver ou reagendar', $url,
             ),
+            TipoNotificacao::MedicoAusente => new Mensagem(
+                "Alteração na sua consulta de {$quando}", "Olá, {$nome}",
+                [
+                    "{$m->medicoNome} não vai estar disponível na data da sua consulta.",
+                    ...$detalhes,
+                    'A instituição vai contactá-lo para combinar um novo horário. Se preferir, pode reagendar ou cancelar já no portal.',
+                ],
+                "SobaCare: {$m->medicoNome} não estará disponível na sua consulta de {$quando} ({$m->codigo}). A instituição vai contactá-lo; pode também reagendar no portal.",
+                'Reagendar a consulta', $url,
+            ),
         };
     }
 

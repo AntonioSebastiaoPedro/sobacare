@@ -6,6 +6,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Modules\Identidade\DTOs\FiltroUtilizadoresData;
+use Modules\Identidade\Enums\Papel;
 use Modules\Identidade\Models\User;
 use Modules\Identidade\Repositories\Contracts\UserRepositoryInterface;
 use Modules\Shared\Repositories\Eloquent\BaseRepository;
@@ -23,6 +24,11 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     public function findByEmail(string $email): ?User
     {
         return $this->query()->where('email', mb_strtolower($email))->first();
+    }
+
+    public function activosComPapel(Papel $papel): Collection
+    {
+        return $this->query()->where('papel', $papel)->where('activo', true)->get();
     }
 
     public function findMany(array $ids): Collection

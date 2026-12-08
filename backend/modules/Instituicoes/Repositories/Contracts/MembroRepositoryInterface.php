@@ -23,4 +23,7 @@ interface MembroRepositoryInterface extends RepositoryInterface
     public function existe(string $instituicaoId, string $userId): bool;
 
     public function contarActivosComPapel(string $instituicaoId, PapelMembro $papel): int;
+
+    /** @return list<string> ids dos utilizadores activos com este papel na instituição */
+    public function userIdsActivosComPapel(string $instituicaoId, PapelMembro $papel): array;
 }

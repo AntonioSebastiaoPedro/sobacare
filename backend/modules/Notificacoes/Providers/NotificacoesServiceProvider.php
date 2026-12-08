@@ -3,11 +3,16 @@
 namespace Modules\Notificacoes\Providers;
 
 use Illuminate\Contracts\Mail\Mailer;
+use Modules\Agenda\Events\AusenciaRegistada;
+use Modules\Instituicoes\Events\AdesaoSolicitada;
+use Modules\Instituicoes\Events\InstituicaoEstadoAlterado;
 use Modules\Marcacoes\Events\LembreteConsultaDevido;
 use Modules\Marcacoes\Events\MarcacaoCancelada;
 use Modules\Marcacoes\Events\MarcacaoConfirmada;
 use Modules\Marcacoes\Events\MarcacaoCriada;
 use Modules\Marcacoes\Events\MarcacaoReagendada;
+use Modules\Notificacoes\Listeners\AvisarAusenciaDoMedico;
+use Modules\Notificacoes\Listeners\AvisarEstadoDaInstituicao;
 use Modules\Notificacoes\Listeners\AvisarRespostaDeSuporte;
 use Modules\Notificacoes\Listeners\NotificarMarcacao;
 use Modules\Notificacoes\Repositories\Contracts\NotificacaoRepositoryInterface;
@@ -33,6 +38,9 @@ class NotificacoesServiceProvider extends ModuleServiceProvider
         MarcacaoReagendada::class => [NotificarMarcacao::class],
         LembreteConsultaDevido::class => [NotificarMarcacao::class],
         TicketRespondido::class => [AvisarRespostaDeSuporte::class],
+        AdesaoSolicitada::class => [AvisarEstadoDaInstituicao::class],
+        InstituicaoEstadoAlterado::class => [AvisarEstadoDaInstituicao::class],
+        AusenciaRegistada::class => [AvisarAusenciaDoMedico::class],
     ];
 
     public function register(): void

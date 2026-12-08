@@ -54,6 +54,13 @@ interface InstituicaoDirectory
      */
     public function garantirMembro(string $instituicaoId, string $nome, string $email, ?string $telefone, string $papel): string;
 
+    /**
+     * Administradores activos da instituição (o responsável da adesão e os que foram acrescentados).
+     *
+     * @return list<string> ids dos utilizadores
+     */
+    public function administradoresDe(string $instituicaoId): array;
+
     /** A unidade existe, está activa e pertence à instituição. */
     public function unidadePertence(string $instituicaoId, string $unidadeId): bool;
 }

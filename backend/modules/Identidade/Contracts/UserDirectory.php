@@ -23,6 +23,13 @@ interface UserDirectory
 
     public function create(NovoUtilizadorData $data): UserSummary;
 
+    /**
+     * Contas activas da equipa SobaCare (super-admins), para avisos internos.
+     *
+     * @return list<UserSummary>
+     */
+    public function superAdmins(): array;
+
     /** @return array{utentes: int, utentes_novos_30d: int, equipa: int} */
     public function estatisticasGlobais(): array;
 

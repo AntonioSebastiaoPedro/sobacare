@@ -10,4 +10,5 @@ enum TipoNotificacao: string
     case ConsultaCancelada = 'consulta_cancelada';
     case ConsultaReagendada = 'consulta_reagendada';
     case Lembrete = 'lembrete';
+    case MedicoAusente = 'medico_ausente';
 }

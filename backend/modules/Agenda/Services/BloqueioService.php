@@ -4,6 +4,7 @@ namespace Modules\Agenda\Services;
 
 use Illuminate\Support\Collection;
 use Modules\Agenda\DTOs\BloqueioData;
+use Modules\Agenda\Events\AusenciaRegistada;
 use Modules\Agenda\Models\Bloqueio;
 use Modules\Agenda\Repositories\Contracts\BloqueioRepositoryInterface;
 
@@ -25,13 +26,20 @@ class BloqueioService
     {
         $medico = $this->medicos->obter($dados->medicoId);
 
-        /** @var Bloqueio */
-        return $this->bloqueios->create([
+        /** @var Bloqueio $bloqueio */
+        $bloqueio = $this->bloqueios->create([
             'medico_id' => $medico->id,
             'inicio' => $dados->inicio,
             'fim' => $dados->fim,
             'motivo' => $dados->motivo,
         ]);
+
+        AusenciaRegistada::dispatch(
+            $bloqueio->id, $bloqueio->instituicao_id, $bloqueio->medico_id,
+            $bloqueio->inicio->toIso8601String(), $bloqueio->fim->toIso8601String(),
+        );
+
+        return $bloqueio;
     }
 
     public function remover(string $id): void

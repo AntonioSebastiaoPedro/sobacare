@@ -3,7 +3,9 @@
 namespace Modules\Notificacoes\Services;
 
 use Illuminate\Support\Facades\Log;
+use Modules\Identidade\Contracts\DTOs\UserSummary;
 use Modules\Identidade\Contracts\UserDirectory;
+use Modules\Instituicoes\Contracts\InstituicaoDirectory;
 use Modules\Marcacoes\Contracts\DTOs\MarcacaoSummary;
 use Modules\Notificacoes\DTOs\Mensagem;
 use Modules\Notificacoes\Enums\TipoNotificacao;
@@ -24,6 +26,8 @@ class NotificacaoService
         private readonly MensagensDeMarcacao $mensagens,
         private readonly NotificacaoRepositoryInterface $registo,
         private readonly UserDirectory $users,
+        private readonly MensagensDeInstituicao $mensagensDeInstituicao,
+        private readonly InstituicaoDirectory $instituicoes,
     ) {}
 
     public function notificarMarcacao(TipoNotificacao $tipo, MarcacaoSummary $marcacao, ?string $inicioAnterior = null): void
@@ -56,29 +60,79 @@ class NotificacaoService
             return;
         }
 
-        $mensagem = new Mensagem(
+        $this->enviarEmailAConta($conta, new Mensagem(
             assunto: "Resposta ao pedido de suporte {$codigo}",
             saudacao: 'Olá, '.(strtok($conta->nome, ' ') ?: $conta->nome),
             linhas: ["A equipa SobaCare respondeu ao seu pedido \"{$assunto}\":", mb_strimwidth($resposta, 0, 600, '…')],
             textoCurto: "SobaCare: resposta ao pedido {$codigo}.",
             accaoTexto: 'Ver o pedido',
             accaoUrl: rtrim((string) config('sobacare.frontend_url'), '/').($conta->papel === 'utente' ? '/utente/suporte' : '/instituicao/suporte'),
-        );
+        ), 'suporte_resposta', $ticketId);
+    }
 
+    /**
+     * Aprovação, rejeição, suspensão ou reactivação: e-mail aos administradores activos da instituição.
+     * É um aviso de serviço (contrato), por isso não depende das preferências de notificação.
+     */
+    public function avisarEstadoInstituicao(string $instituicaoId, string $de, string $para, ?string $motivo): void
+    {
+        $instituicao = $this->instituicoes->find($instituicaoId);
+        if ($instituicao === null) {
+            return;
+        }
+
+        foreach ($this->users->findMany($this->instituicoes->administradoresDe($instituicaoId)) as $conta) {
+            $mensagem = $this->mensagensDeInstituicao->estado($instituicao->nome, $de, $para, $motivo, $this->primeiroNome($conta));
+            if ($mensagem === null) {
+                return;
+            }
+            if ($conta->activo) {
+                $this->enviarEmailAConta($conta, $mensagem, "instituicao_{$para}", $instituicaoId);
+            }
+        }
+    }
+
+    /** Novo pedido de adesão: e-mail a todos os super-admins activos. */
+    public function avisarNovaAdesao(string $instituicaoId, string $responsavelId): void
+    {
+        $instituicao = $this->instituicoes->find($instituicaoId);
+        if ($instituicao === null) {
+            return;
+        }
+        $responsavel = $this->users->find($responsavelId);
+        $quem = $responsavel ? "{$responsavel->nome} ({$responsavel->email})" : '—';
+
+        foreach ($this->users->superAdmins() as $conta) {
+            $this->enviarEmailAConta(
+                $conta,
+                $this->mensagensDeInstituicao->novaAdesao($instituicao->nome, $instituicao->plano, $instituicao->provincia, $quem, $this->primeiroNome($conta)),
+                'adesao_solicitada',
+                $instituicaoId,
+            );
+        }
+    }
+
+    private function enviarEmailAConta(UserSummary $conta, Mensagem $mensagem, string $tipo, ?string $referenciaId): void
+    {
         try {
             $this->canais['email']->enviar($conta->email, $mensagem);
             $estado = 'enviada';
             $erro = null;
         } catch (Throwable $e) {
-            Log::warning("Falha ao avisar a resposta do ticket {$codigo}: {$e->getMessage()}");
+            Log::warning("Falha ao enviar {$tipo} por e-mail: {$e->getMessage()}");
             $estado = 'falhou';
             $erro = mb_substr($e->getMessage(), 0, 250);
         }
 
         $this->registo->create([
-            'user_id' => $userId, 'canal' => 'email', 'destino' => $conta->email, 'tipo' => 'suporte_resposta',
-            'referencia_id' => $ticketId, 'estado' => $estado, 'erro' => $erro,
+            'user_id' => $conta->id, 'canal' => 'email', 'destino' => $conta->email, 'tipo' => $tipo,
+            'referencia_id' => $referenciaId, 'estado' => $estado, 'erro' => $erro,
         ]);
+    }
+
+    private function primeiroNome(UserSummary $conta): string
+    {
+        return strtok($conta->nome, ' ') ?: $conta->nome;
     }
 
     private function enviar(string $canal, string $destino, Mensagem $mensagem, TipoNotificacao $tipo, MarcacaoSummary $marcacao): void

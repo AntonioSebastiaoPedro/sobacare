@@ -15,5 +15,7 @@ readonly class Mensagem extends Dto
         public string $textoCurto,
         public ?string $accaoTexto = null,
         public ?string $accaoUrl = null,
+        /** Nota no fim do e-mail (porque recebe a mensagem); null = a nota das consultas. */
+        public ?string $rodape = null,
     ) {}
 }

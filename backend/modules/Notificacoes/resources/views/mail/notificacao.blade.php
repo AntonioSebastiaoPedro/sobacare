@@ -14,5 +14,5 @@
 Obrigado,<br>
 {{ config('app.name') }}
 
-<small>Recebe esta mensagem porque tem uma consulta marcada através da SobaCare. Pode escolher os canais em Definições → Notificações.</small>
+<small>{{ $mensagem->rodape ?? 'Recebe esta mensagem porque tem uma consulta marcada através da SobaCare. Pode escolher os canais em Definições → Notificações.' }}</small>
 </x-mail::message>

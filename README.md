@@ -40,6 +40,7 @@ faturação/caixa, teleconsulta por vídeo, fornecedores reais de WhatsApp/SMS, 
 
 ## Documentação
 
+- [docs/estado-do-projecto.md](docs/estado-do-projecto.md): **o que está feito e o que falta** (documento vivo, actualizado a cada funcionalidade)
 - [docs/arquitectura.md](docs/arquitectura.md): stack, infra Docker, autenticação, multi-tenant
 - [docs/modulos.md](docs/modulos.md): regras do monólito modular e como criar um módulo
 - [docs/api.md](docs/api.md): endpoints por portal

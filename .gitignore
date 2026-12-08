@@ -1,0 +1,6 @@
+.env
+.env.bak
+backups/
+node_modules/
+vendor/
+.DS_Store

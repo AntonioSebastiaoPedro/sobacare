@@ -1,0 +1,27 @@
+services:
+  app:
+    restart: unless-stopped
+    environment: { PHP_OPCACHE_VALIDATE: "0" } # ver docker/php/opcache.ini
+    healthcheck: { test: ["CMD-SHELL", "php-fpm -t || exit 1"] }
+  queue:    { restart: unless-stopped }
+  scheduler: { restart: unless-stopped }
+  reverb:   { restart: unless-stopped }
+  web:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: docker/node/Dockerfile
+      # As NEXT_PUBLIC_* ficam embutidas no JavaScript no momento do build.
+      args:
+        NEXT_PUBLIC_REVERB_APP_KEY: ${REVERB_APP_KEY}
+        NEXT_PUBLIC_REVERB_HOST: ${REVERB_HOST}
+        NEXT_PUBLIC_REVERB_PORT: ${REVERB_PORT}
+        NEXT_PUBLIC_REVERB_SCHEME: ${REVERB_SCHEME}
+    environment: { API_PROXY: http://nginx:80 }
+  nginx:
+    restart: unless-stopped
+    build: { context: ., dockerfile: docker/php/Dockerfile, target: web-proxy }
+    depends_on: [app, reverb, web]
+    ports: ["127.0.0.1:${HTTP_PORT}:80"] # só o Caddy do anfitrião (TLS) chega aqui
+  postgres: { restart: unless-stopped }
+  redis:    { restart: unless-stopped }

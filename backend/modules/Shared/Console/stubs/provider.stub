@@ -1,0 +1,19 @@
+<?php
+
+namespace Modules\{{ module }}\Providers;
+
+use Modules\Shared\Providers\ModuleServiceProvider;
+
+class {{ module }}ServiceProvider extends ModuleServiceProvider
+{
+    protected string $module = '{{ module }}';
+
+    /** Contratos => implementações (repositórios, API pública do módulo). */
+    public array $bindings = [];
+
+    /** Modelo => Policy. */
+    protected array $policies = [];
+
+    /** Evento => [listeners]. */
+    protected array $listen = [];
+}

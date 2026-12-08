@@ -1,0 +1,53 @@
+<?php
+
+namespace Modules\Identidade\Repositories\Eloquent;
+
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Modules\Identidade\DTOs\FiltroUtilizadoresData;
+use Modules\Identidade\Models\User;
+use Modules\Identidade\Repositories\Contracts\UserRepositoryInterface;
+use Modules\Shared\Repositories\Eloquent\BaseRepository;
+
+/**
+ * @extends BaseRepository<User>
+ */
+class UserRepository extends BaseRepository implements UserRepositoryInterface
+{
+    protected function model(): string
+    {
+        return User::class;
+    }
+
+    public function findByEmail(string $email): ?User
+    {
+        return $this->query()->where('email', mb_strtolower($email))->first();
+    }
+
+    public function findMany(array $ids): Collection
+    {
+        return $this->query()->whereIn('id', $ids)->get();
+    }
+
+    public function paginate(FiltroUtilizadoresData $filtro): LengthAwarePaginator
+    {
+        return $this->query()
+            ->when($filtro->pesquisa, function (Builder $query, string $pesquisa) {
+                $termo = '%'.mb_strtolower($pesquisa).'%';
+                $query->where(fn (Builder $q) => $q
+                    ->whereRaw('lower(nome) like ?', [$termo])
+                    ->orWhereRaw('lower(email) like ?', [$termo])
+                    ->orWhere('telefone', 'like', $termo));
+            })
+            ->when($filtro->papel, fn (Builder $query, string $papel) => $query->where('papel', $papel))
+            ->when($filtro->activo !== null, fn (Builder $query) => $query->where('activo', $filtro->activo))
+            ->latest()
+            ->paginate($this->perPage($filtro->perPage));
+    }
+
+    public function registarAcesso(User $user): void
+    {
+        $user->forceFill(['ultimo_acesso_em' => now()])->saveQuietly();
+    }
+}

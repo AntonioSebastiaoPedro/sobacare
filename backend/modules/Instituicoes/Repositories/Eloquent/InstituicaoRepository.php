@@ -26,6 +26,11 @@ class InstituicaoRepository extends BaseRepository implements InstituicaoReposit
         return $this->query()->withTrashed()->where('slug', $slug)->exists();
     }
 
+    public function findBySlug(string $slug): ?Instituicao
+    {
+        return $this->query()->where('slug', $slug)->first();
+    }
+
     public function findActivaBySlug(string $slug): ?Instituicao
     {
         return $this->query()
@@ -49,6 +54,15 @@ class InstituicaoRepository extends BaseRepository implements InstituicaoReposit
             ->where('estado', EstadoInstituicao::Activa)
             ->orderBy('nome')
             ->paginate($this->perPage($filtro->perPage, 12));
+    }
+
+    public function idsActivas(?string $provincia): array
+    {
+        return $this->query()
+            ->where('estado', EstadoInstituicao::Activa)
+            ->when($provincia, fn (Builder $q, string $v) => $q->where('provincia', $v))
+            ->pluck('id')
+            ->all();
     }
 
     public function contagemPorEstado(): array

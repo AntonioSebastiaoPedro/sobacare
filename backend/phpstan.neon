@@ -13,6 +13,8 @@ parameters:
     databaseMigrationsPath:
         - modules/Identidade/Database/Migrations
         - modules/Instituicoes/Database/Migrations
+        - modules/CorpoClinico/Database/Migrations
+        - modules/Agenda/Database/Migrations
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:
         - identifier: trait.unused

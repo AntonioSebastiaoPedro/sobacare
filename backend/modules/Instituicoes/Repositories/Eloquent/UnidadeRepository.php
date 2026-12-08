@@ -32,6 +32,16 @@ class UnidadeRepository extends BaseRepository implements UnidadeRepositoryInter
         return $this->query()->withoutGlobalScopes()->whereIn('id', $ids)->get();
     }
 
+    public function activasDe(string $instituicaoId): Collection
+    {
+        return $this->query()->withoutGlobalScopes()
+            ->where('instituicao_id', $instituicaoId)
+            ->where('activa', true)
+            ->orderByDesc('principal')
+            ->orderBy('nome')
+            ->get();
+    }
+
     public function desmarcarPrincipais(string $instituicaoId, string $excepto): void
     {
         $this->query()->withoutGlobalScopes()

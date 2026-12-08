@@ -45,3 +45,32 @@ Portal da instituição: cabeçalho `X-Instituicao: <id>` quando o utilizador pe
 | GET | `/api/v1/admin/instituicoes/{id}` | super-admin | |
 | PATCH | `/api/v1/admin/instituicoes/{id}/estado` | super-admin | `activa`/`suspensa`/`rejeitada`/`pendente` + `motivo` |
 | PATCH | `/api/v1/admin/instituicoes/{id}/plano` | super-admin | `plano`, `modo_conectividade` (Standalone só START/ESSENTIAL) |
+
+## CorpoClinico
+
+| Método | Caminho | Quem | Descrição |
+|---|---|---|---|
+| GET | `/api/v1/especialidades` | público | catálogo activo (`pesquisa`) |
+| GET | `/api/v1/medicos` | público | médicos activos de instituições activas (`pesquisa`, `especialidade_id`, `instituicao_id`, `provincia`, `teleconsulta`) |
+| GET | `/api/v1/medicos/{id}` | público | ficha pública do médico |
+| GET/POST | `/api/v1/instituicao/especialidades` | equipa / admin | especialidades oferecidas (gabinete, duração, preço em Kz) |
+| PUT | `/api/v1/instituicao/especialidades/{id}` | admin | |
+| GET/POST | `/api/v1/instituicao/medicos` | equipa / admin | corpo clínico (só especialidades que a instituição oferece) |
+| GET/PUT | `/api/v1/instituicao/medicos/{id}` | equipa / admin | |
+| GET/POST | `/api/v1/admin/especialidades` | super-admin | catálogo global |
+| PUT | `/api/v1/admin/especialidades/{id}` | super-admin | |
+| GET | `/api/v1/admin/medicos` | super-admin | médicos de toda a rede |
+
+## Agenda
+
+As vagas saem dos horários semanais menos as ausências, as consultas marcadas (`OcupacaoProvider`, implementado
+pelo módulo Marcacoes) e o que começa antes de `AGENDA_ANTECEDENCIA_MIN` (60 min). Horas em `Africa/Luanda`.
+
+| Método | Caminho | Quem | Descrição |
+|---|---|---|---|
+| GET | `/api/v1/medicos/{id}/vagas` | público | `de`, `ate` (AAAA-MM-DD, omissão: 14 dias), `modalidade` |
+| GET/POST | `/api/v1/instituicao/agenda/horarios` | equipa / admin | turnos semanais (`medico_id`, `dia_semana` 1–7, `hora_inicio`, `hora_fim`, `duracao_slot_min`, `modalidade`) |
+| PUT/DELETE | `/api/v1/instituicao/agenda/horarios/{id}` | admin | sem sobreposições do mesmo médico |
+| GET/POST | `/api/v1/instituicao/agenda/bloqueios` | equipa / admin, recepção | ausências |
+| DELETE | `/api/v1/instituicao/agenda/bloqueios/{id}` | admin | |
+| GET | `/api/v1/instituicao/agenda/vagas` | equipa | `medico_id`, `de`, `ate` |

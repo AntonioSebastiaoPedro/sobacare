@@ -32,9 +32,29 @@ class InstituicaoDirectoryService implements InstituicaoDirectory
             ->all();
     }
 
+    public function findBySlug(string $slug): ?InstituicaoSummary
+    {
+        $instituicao = $this->instituicoes->findBySlug($slug);
+
+        return $instituicao ? $this->summary($instituicao) : null;
+    }
+
+    public function unidadesDe(string $instituicaoId): array
+    {
+        return $this->unidades->activasDe($instituicaoId)
+            ->map(fn (Unidade $u) => $this->unidadeSummary($u))
+            ->values()
+            ->all();
+    }
+
     public function isActiva(string $id): bool
     {
         return (bool) $this->instituicoes->find($id)?->isActiva();
+    }
+
+    public function idsActivas(?string $provincia = null): array
+    {
+        return $this->instituicoes->idsActivas($provincia);
     }
 
     public function findUnidade(string $unidadeId): ?UnidadeSummary

@@ -37,6 +37,9 @@ services:
       NEXT_PUBLIC_REVERB_PORT: ${REVERB_HOST_PORT}
       NEXT_PUBLIC_REVERB_SCHEME: http
       WATCHPACK_POLLING: "true" # bind mount no macOS: sem polling as alterações podem não ser detectadas
+      # O Next dev cresce à medida que compila páginas: com pouca memória no Docker o processo era morto (SIGKILL).
+      NODE_OPTIONS: --max-old-space-size=1536
+    restart: unless-stopped
     command: sh -c "npm install && npm run dev -- -H 0.0.0.0 -p 3000"
     # node_modules num volume anónimo: os binários nativos (SWC, lightningcss) do Linux não se misturam com os do host.
     volumes: [./frontend:/app, /app/node_modules]

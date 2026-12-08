@@ -3,6 +3,7 @@
 import {
   Activity,
   BarChart3,
+  BookOpen,
   Box,
   CreditCard,
   Cpu,
@@ -41,6 +42,7 @@ const nav: NavSection[] = [
   {
     title: "Plataforma",
     items: [
+      { label: "Especialidades", href: "/admin/especialidades", icon: BookOpen },
       { label: "Planos SaaS", href: "/admin/planos", icon: CreditCard },
       { label: "Subscrições", href: "/admin/subscricoes", icon: Box, emBreve: true },
       { label: "Faturação Global", href: "/admin/faturacao", icon: FileText, emBreve: true },

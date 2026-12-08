@@ -9,15 +9,6 @@ use Modules\Instituicoes\Models\Instituicao;
 use Modules\Instituicoes\Models\Membro;
 use Modules\Instituicoes\Models\Unidade;
 
-/** Cria um membro da equipa (staff) de uma instituição. */
-function staff(Instituicao $instituicao, PapelMembro $papel = PapelMembro::Admin): User
-{
-    $user = User::factory()->staff()->create();
-    Membro::query()->create(['instituicao_id' => $instituicao->id, 'user_id' => $user->id, 'papel' => $papel]);
-
-    return $user;
-}
-
 function dadosAdesao(array $override = []): array
 {
     return array_merge([

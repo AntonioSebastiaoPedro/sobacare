@@ -42,6 +42,9 @@ Notas:
   (`cp .env backend/.env`) e recriar os contentores.
 - O `node_modules` do frontend no contentor é um volume próprio (binários Linux). Para o editor, correr também
   `npm install` em `frontend/` no host.
+- O Next em modo dev pode usar 1–1,5 GB. Com só 4 GB no Docker Desktop (e outros projectos ligados) o processo
+  chegou a ser morto por falta de memória: o contentor `node` reinicia sozinho, mas convém dar 6–8 GB ao Docker
+  (Settings → Resources) ou parar os outros projectos.
 - A fila (`queue`) e o Reverb são processos longos: depois de mudar código que eles usam,
   `docker compose -f compose.yml -f compose.dev.yml restart queue reverb`.
 

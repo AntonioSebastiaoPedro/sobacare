@@ -15,6 +15,8 @@ interface InstituicaoRepositoryInterface extends RepositoryInterface
 {
     public function slugExists(string $slug): bool;
 
+    public function findBySlug(string $slug): ?Instituicao;
+
     /** Instituição activa com as unidades activas (página pública). */
     public function findActivaBySlug(string $slug): ?Instituicao;
 
@@ -23,6 +25,9 @@ interface InstituicaoRepositoryInterface extends RepositoryInterface
 
     /** @return LengthAwarePaginator<int, Instituicao> só activas (pesquisa pública) */
     public function paginateActivas(FiltroInstituicoesData $filtro): LengthAwarePaginator;
+
+    /** @return list<string> */
+    public function idsActivas(?string $provincia): array;
 
     /** @return array<string, int> estado => total */
     public function contagemPorEstado(): array;

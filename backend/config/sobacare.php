@@ -10,6 +10,10 @@ return [
         'sms_driver' => env('NOTIFY_SMS_DRIVER', 'log'),
         'lembrete_horas' => (int) env('APPOINTMENT_REMINDER_HOURS', 24),
     ],
+    'agenda' => [
+        // Antecedência mínima (minutos) para marcar uma vaga: não se oferecem horários "para daqui a 5 minutos".
+        'antecedencia_min' => (int) env('AGENDA_ANTECEDENCIA_MIN', 60),
+    ],
     // As 21 províncias de Angola (divisão político-administrativa de 2024).
     'provincias' => [
         'Bengo', 'Benguela', 'Bié', 'Cabinda', 'Cuando', 'Cubango', 'Cuanza Norte', 'Cuanza Sul', 'Cunene',

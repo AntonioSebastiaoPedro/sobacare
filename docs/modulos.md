@@ -19,7 +19,14 @@ modules/<Nome>/
   Tests/{Feature,Unit}/
 ```
 
-Contrato público de cada módulo pronto: `Identidade\Contracts\UserDirectory`, `Instituicoes\Contracts\InstituicaoDirectory`.
+Contratos públicos prontos: `Identidade\Contracts\UserDirectory`, `Instituicoes\Contracts\InstituicaoDirectory`,
+`CorpoClinico\Contracts\MedicoDirectory`, `Agenda\Contracts\AgendaProvider`.
+
+**Inversão de dependência** quando um módulo precisa de dados de um módulo que depende dele: a Agenda precisa de
+saber que horários já estão marcados, mas Marcacoes depende da Agenda. A Agenda define `Contracts\OcupacaoProvider`
+(com uma implementação vazia por omissão, `bindIf`) e Marcacoes regista a sua implementação.
+
+Ajudas de teste partilhadas (montar cenários com vários módulos): `backend/tests/Support/helpers.php`.
 
 Criar: `make module name=Faturacao` e acrescentar o nome a `config/modules.php`.
 Com Larastan, acrescentar também `modules/<Nome>/Database/Migrations` a `databaseMigrationsPath` (`phpstan.neon`).
@@ -53,8 +60,8 @@ módulos que os usam e trocar os eventos locais por mensagens (fila Redis/Rabbit
 | Shared | kernel |
 | Identidade | ✅ utilizadores, sessão, conta, consentimento |
 | Instituicoes | ✅ instituições, planos, unidades, departamentos, equipa, adesão e aprovação, middleware `tenant` |
-| CorpoClinico | especialidades, médicos |
-| Agenda | horários, bloqueios, vagas (`AgendaProvider`: nativo/standalone; HIS no futuro) |
+| CorpoClinico | ✅ catálogo de especialidades, oferta por instituição (gabinete, duração, preço), médicos; contrato `MedicoDirectory` |
+| Agenda | ✅ horários semanais, ausências, vagas; contratos `AgendaProvider` (nativo/standalone; HIS no futuro) e `OcupacaoProvider` (implementado por Marcacoes) |
 | Pacientes | ficha do utente, dependentes (família), registo central |
 | Marcacoes | marcar, confirmar, cancelar, reagendar, sem duplicados |
 | Notificacoes | e-mail, WhatsApp, SMS, lembretes |

@@ -16,7 +16,19 @@ interface InstituicaoDirectory
      */
     public function findMany(array $ids): array;
 
+    public function findBySlug(string $slug): ?InstituicaoSummary;
+
     public function isActiva(string $id): bool;
+
+    /** @return list<UnidadeSummary> unidades activas da instituição (a principal primeiro) */
+    public function unidadesDe(string $instituicaoId): array;
+
+    /**
+     * IDs das instituições activas (pesquisa pública noutros módulos), opcionalmente de uma província.
+     *
+     * @return list<string>
+     */
+    public function idsActivas(?string $provincia = null): array;
 
     public function findUnidade(string $unidadeId): ?UnidadeSummary;
 

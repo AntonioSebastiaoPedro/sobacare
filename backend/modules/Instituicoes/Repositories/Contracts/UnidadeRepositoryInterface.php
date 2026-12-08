@@ -23,6 +23,9 @@ interface UnidadeRepositoryInterface extends RepositoryInterface
      */
     public function findManySemContexto(array $ids): Collection;
 
+    /** @return Collection<int, Unidade> activas de uma instituição, sem depender do contexto */
+    public function activasDe(string $instituicaoId): Collection;
+
     /** Garante uma só unidade principal por instituição. */
     public function desmarcarPrincipais(string $instituicaoId, string $excepto): void;
 

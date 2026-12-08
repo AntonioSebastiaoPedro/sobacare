@@ -48,6 +48,14 @@ class MedicoDirectoryService implements MedicoDirectory
             ->all();
     }
 
+    public function estatisticasGlobais(): array
+    {
+        return [
+            'medicos_activos' => $this->medicos->contarActivos(),
+            'especialidades_no_catalogo' => $this->especialidades->listar(null, true)->count(),
+        ];
+    }
+
     public function oferta(string $instituicaoId, string $especialidadeId): ?OfertaEspecialidadeSummary
     {
         $oferta = $this->ofertas->findSemContexto($instituicaoId, $especialidadeId);

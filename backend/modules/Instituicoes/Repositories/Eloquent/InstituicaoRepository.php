@@ -2,6 +2,7 @@
 
 namespace Modules\Instituicoes\Repositories\Eloquent;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -63,6 +64,29 @@ class InstituicaoRepository extends BaseRepository implements InstituicaoReposit
             ->when($provincia, fn (Builder $q, string $v) => $q->where('provincia', $v))
             ->pluck('id')
             ->all();
+    }
+
+    public function contagemActivasPor(string $coluna): array
+    {
+        abort_unless(in_array($coluna, ['plano', 'modo_conectividade'], true), 500);
+
+        return $this->query()
+            ->where('estado', EstadoInstituicao::Activa)
+            ->selectRaw("{$coluna} as chave, count(*) as total")
+            ->groupBy($coluna)
+            ->pluck('total', 'chave')
+            ->map(fn ($n) => (int) $n)
+            ->all();
+    }
+
+    public function criadasDesde(CarbonImmutable $desde): int
+    {
+        return $this->query()->where('created_at', '>=', $desde)->count();
+    }
+
+    public function todas(): Collection
+    {
+        return $this->query()->orderBy('nome')->get();
     }
 
     public function contagemPorEstado(): array

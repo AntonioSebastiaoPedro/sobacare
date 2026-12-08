@@ -18,6 +18,16 @@ interface InstituicaoDirectory
 
     public function findBySlug(string $slug): ?InstituicaoSummary;
 
+    /** @return array{por_estado: array<string, int>, activas_por_plano: array<string, int>, activas_por_modo: array<string, int>, novas_30d: int} */
+    public function estatisticasGlobais(): array;
+
+    /**
+     * Todas as instituições (relatório da rede).
+     *
+     * @return list<InstituicaoSummary>
+     */
+    public function todas(): array;
+
     public function isActiva(string $id): bool;
 
     /** @return list<UnidadeSummary> unidades activas da instituição (a principal primeiro) */

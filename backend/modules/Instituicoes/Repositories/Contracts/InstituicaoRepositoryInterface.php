@@ -2,6 +2,7 @@
 
 namespace Modules\Instituicoes\Repositories\Contracts;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Modules\Instituicoes\DTOs\FiltroInstituicoesData;
@@ -28,6 +29,14 @@ interface InstituicaoRepositoryInterface extends RepositoryInterface
 
     /** @return list<string> */
     public function idsActivas(?string $provincia): array;
+
+    /** @return array<string, int> valor => total, só instituições activas ($coluna: plano | modo_conectividade) */
+    public function contagemActivasPor(string $coluna): array;
+
+    public function criadasDesde(CarbonImmutable $desde): int;
+
+    /** @return Collection<int, Instituicao> */
+    public function todas(): Collection;
 
     /** @return array<string, int> estado => total */
     public function contagemPorEstado(): array;

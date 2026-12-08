@@ -21,8 +21,22 @@ make setup          # .env, imagens, composer, migrações + seeders, BD de test
 - API (nginx): http://localhost:31680/api/v1
 - Mailpit: http://localhost:31125
 
-Contas de demonstração (seeders, só desenvolvimento): `root@sobacare.ao` / `password` (super-admin),
-`paulo.gaspar@sobacare.ao` / `password` (utente).
+Contas de demonstração (seeders, só desenvolvimento; palavra-passe `password`):
+
+| Conta | Papel |
+|---|---|
+| `root@sobacare.ao` | super-admin |
+| `admin@sagradaesperanca.ao` | administração da Clínica Sagrada Esperança |
+| `teresa.bento@sagradaesperanca.ao` | recepção (Unidade Talatona) |
+| `mateus.ndongala@sagradaesperanca.ao` | médico (só vê as suas consultas) |
+| `paulo.gaspar@sobacare.ao` | utente, com família (Helena, Moisés, Sofia) |
+| `admin@boavida.ao` | instituição com adesão pendente |
+
+## Estado do MVP
+
+Todas as funcionalidades do documento do MVP (secção 7) estão implementadas, mais Pacientes, Família e Suporte.
+Ficam para fases seguintes: integração por API com sistemas hospitalares (HIS), triagem, receitas e resultados,
+faturação/caixa, teleconsulta por vídeo, fornecedores reais de WhatsApp/SMS, 2FA e importação CSV de pacientes.
 
 ## Documentação
 

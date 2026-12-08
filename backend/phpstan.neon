@@ -18,6 +18,8 @@ parameters:
         - modules/Pacientes/Database/Migrations
         - modules/Marcacoes/Database/Migrations
         - modules/Notificacoes/Database/Migrations
+        - modules/Auditoria/Database/Migrations
+        - modules/Suporte/Database/Migrations
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:
         - identifier: trait.unused

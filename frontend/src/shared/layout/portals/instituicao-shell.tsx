@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  BarChart3,
   BookOpen,
   CalendarDays,
   CreditCard,
@@ -50,6 +51,7 @@ const nav: NavSection[] = [
       { label: "Pacientes", href: "/instituicao/pacientes", icon: Heart },
       { label: "Unidades e Sedes", href: "/instituicao/unidades", papeis: ["admin_instituicao", "recepcionista"], icon: MapPin },
       { label: "Equipa", href: "/instituicao/equipa", papeis: ["admin_instituicao"], icon: UserCog },
+      { label: "Relatórios", href: "/instituicao/relatorios", papeis: ["admin_instituicao"], icon: BarChart3 },
       { label: "Faturação e Caixa", href: "/instituicao/faturacao", icon: CreditCard, emBreve: true },
       { label: "Integrações HIS", href: "/instituicao/integracoes", icon: Plug, emBreve: true },
       { label: "Definições", href: "/instituicao/definicoes", papeis: ["admin_instituicao", "recepcionista"], icon: Settings },

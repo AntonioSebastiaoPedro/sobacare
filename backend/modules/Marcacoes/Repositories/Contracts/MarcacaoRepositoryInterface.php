@@ -48,4 +48,14 @@ interface MarcacaoRepositoryInterface extends RepositoryInterface
      * @return Collection<int, Marcacao>
      */
     public function dosPacientes(array $pacienteIds): Collection;
+
+    /**
+     * Agregados do período (sem contexto; filtra pela instituição quando indicada).
+     *
+     * @return array{por_estado: array<string, int>, por_canal: array<string, int>, por_modalidade: array<string, int>, por_dia: array<string, int>, por_especialidade: array<string, int>, por_medico: array<string, int>, por_instituicao: array<string, int>, horas_ate_confirmacao: float|null}
+     */
+    public function agregados(CarbonImmutable $de, CarbonImmutable $ate, ?string $instituicaoId, string $coluna = 'inicio'): array;
+
+    /** @return Collection<int, Marcacao> */
+    public function doPeriodo(CarbonImmutable $de, CarbonImmutable $ate, ?string $instituicaoId, int $limite): Collection;
 }

@@ -136,3 +136,27 @@ A exportação (`GET /api/v1/conta/exportar`) junta a conta, as fichas (`fichas_
   (um membro fixo numa unidade fica sempre nela).
 - **Papel `medico`**: no portal da instituição só vê e gere as consultas do médico associado à sua conta
   (`MedicoDirectory::doUtilizador`); sem associação → 403 `SEM_MEDICO`.
+
+## Fase 6 — Super-admin, relatórios, auditoria e suporte
+
+| Método | Caminho | Quem | Descrição |
+|---|---|---|---|
+| GET | `/api/v1/admin/dashboard` | super-admin | cartões, KPIs (cancelamento, horas até confirmação), série de 30 dias, top instituições, distribuição por plano/conectividade, alertas |
+| GET | `/api/v1/admin/relatorios/consultas.csv` | super-admin | `de`, `ate`; pacientes só pelo n.º de processo (minimização) |
+| GET | `/api/v1/admin/relatorios/instituicoes.csv` | super-admin | instituições com volume de consultas |
+| GET | `/api/v1/admin/auditoria` | super-admin | filtros `modulo`, `pesquisa`, `de`, `ate`, `instituicao_id` |
+| GET | `/api/v1/instituicao/relatorios/resumo` | admin da instituição | totais por estado/canal/modalidade/dia/especialidade/médico e KPIs |
+| GET | `/api/v1/instituicao/relatorios/consultas.csv` | admin da instituição | plano START → 403 `PLANO_SEM_EXPORTACAO` |
+| GET | `/api/v1/suporte/faqs` | público | `publico` = `utente` \| `instituicao` |
+| GET/POST | `/api/v1/suporte/tickets` | autenticado | os próprios tickets; abrir (`assunto`, `categoria`, `mensagem`) |
+| GET | `/api/v1/suporte/tickets/{id}` | autor | conversa |
+| POST | `/api/v1/suporte/tickets/{id}/mensagens` | autor | reabre um resolvido; fechado → 409 |
+| GET | `/api/v1/admin/tickets` (+ `/contagens`, `/{id}`) | super-admin | |
+| POST | `/api/v1/admin/tickets/{id}/mensagens` | super-admin | resposta (+ `estado`); o autor recebe e-mail |
+| PATCH | `/api/v1/admin/tickets/{id}/estado` | super-admin | |
+
+- **Auditoria**: listener síncrono sobre os eventos de domínio (entradas, registos, contas activadas/desactivadas,
+  adesões, mudanças de estado de instituições, novos membros, confirmações, cancelamentos e reagendamentos), com autor e IP.
+- **Estatísticas**: cada módulo expõe as suas no contrato (`estatisticasGlobais()`, `MarcacaoDirectory::estatisticas()`);
+  o módulo Relatorios só compõe. O dashboard conta as consultas pela **data em que foram marcadas** (KPI "consultas
+  marcadas por mês"); o relatório da instituição pela **data da consulta**.

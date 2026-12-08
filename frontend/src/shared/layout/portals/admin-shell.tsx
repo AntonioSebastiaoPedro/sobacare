@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Activity,
   BarChart3,
   BookOpen,
   Box,
@@ -27,7 +26,6 @@ const nav: NavSection[] = [
     title: "Principal",
     items: [
       { label: "Dashboard Global", href: "/admin/dashboard", icon: LayoutDashboard },
-      { label: "Actividade", href: "/admin/actividade", icon: Activity },
     ],
   },
   {

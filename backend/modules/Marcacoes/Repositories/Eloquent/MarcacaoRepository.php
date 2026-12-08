@@ -105,6 +105,52 @@ class MarcacaoRepository extends BaseRepository implements MarcacaoRepositoryInt
             ->get();
     }
 
+    public function agregados(CarbonImmutable $de, CarbonImmutable $ate, ?string $instituicaoId, string $coluna = 'inicio'): array
+    {
+        $coluna = $coluna === 'created_at' ? 'created_at' : 'inicio';
+        $base = fn () => $this->query()->withoutGlobalScopes()
+            ->whereBetween($coluna, [$de, $ate])
+            ->when($instituicaoId, fn (Builder $q, string $id) => $q->where('instituicao_id', $id));
+        $contar = fn (string $expressao) => $base()
+            ->selectRaw("{$expressao} as chave, count(*) as total")
+            ->groupByRaw($expressao)
+            ->pluck('total', 'chave')
+            ->map(fn ($n) => (int) $n)
+            ->all();
+
+        $horas = $base()
+            ->where('canal', 'portal_utente')
+            ->whereNotNull('confirmada_em')
+            // Dados importados/incoerentes (confirmação anterior ao pedido) não podem estragar o KPI.
+            ->whereColumn('confirmada_em', '>=', 'created_at')
+            ->selectRaw('avg(extract(epoch from (confirmada_em - created_at)) / 3600) as horas')
+            ->value('horas');
+
+        $porDia = $contar("to_char({$coluna}, 'YYYY-MM-DD')");
+        ksort($porDia);
+
+        return [
+            'por_estado' => $contar('estado'),
+            'por_canal' => $contar('canal'),
+            'por_modalidade' => $contar('modalidade'),
+            'por_dia' => $porDia,
+            'por_especialidade' => $contar('especialidade_id'),
+            'por_medico' => $contar('medico_id'),
+            'por_instituicao' => $contar('instituicao_id'),
+            'horas_ate_confirmacao' => $horas !== null ? round((float) $horas, 1) : null,
+        ];
+    }
+
+    public function doPeriodo(CarbonImmutable $de, CarbonImmutable $ate, ?string $instituicaoId, int $limite): Collection
+    {
+        return $this->query()->withoutGlobalScopes()
+            ->whereBetween('inicio', [$de, $ate])
+            ->when($instituicaoId, fn (Builder $q, string $id) => $q->where('instituicao_id', $id))
+            ->orderBy('inicio')
+            ->limit($limite)
+            ->get();
+    }
+
     public function dosPacientes(array $pacienteIds): Collection
     {
         return $this->query()->withoutGlobalScopes()->whereIn('paciente_id', $pacienteIds)->orderByDesc('inicio')->get();

@@ -10,6 +10,7 @@ use Modules\Identidade\DTOs\CredenciaisData;
 use Modules\Identidade\DTOs\RegistoUtenteData;
 use Modules\Identidade\Enums\CanalNotificacao;
 use Modules\Identidade\Enums\Papel;
+use Modules\Identidade\Events\SessaoIniciada;
 use Modules\Identidade\Events\UtenteRegistado;
 use Modules\Identidade\Models\User;
 use Modules\Identidade\Repositories\Contracts\UserRepositoryInterface;
@@ -70,6 +71,7 @@ class AuthService
         }
 
         $this->users->registarAcesso($user);
+        SessaoIniciada::dispatch($user->id, $user->papel->value);
 
         return $user;
     }

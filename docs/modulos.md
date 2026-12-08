@@ -65,6 +65,6 @@ módulos que os usam e trocar os eventos locais por mensagens (fila Redis/Rabbit
 | Pacientes | ✅ (mínimo) ficha criada no registo (evento `UtenteRegistado`) ou na recepção, processo `SOBA-xxxxxx`, vínculo paciente↔instituição; contrato `PacienteDirectory`. família (dependentes, arquivo por soft delete), ficha do titular sincronizada com a conta (`PerfilActualizado`) |
 | Marcacoes | ✅ marcar, confirmar, cancelar, reagendar, fechar; sem duplicados (lock + índice parcial + Idempotency-Key); lembretes; implementa `OcupacaoProvider`; contrato `MarcacaoDirectory` |
 | Notificacoes | ✅ e-mail (Mailpit/SMTP), WhatsApp e SMS (driver `log`), escolha por preferências, registo de envios; ouve os eventos de Marcacoes na fila |
-| Suporte | FAQs e tickets |
-| Relatorios | dashboards e exportações |
-| Auditoria | registo de acções sensíveis |
+| Suporte | ✅ FAQs, tickets com conversa, aviso por e-mail ao autor (evento `TicketRespondido` → Notificacoes) |
+| Relatorios | ✅ dashboard global, relatório da instituição, CSV (sem exportação no plano START); só compõe contratos |
+| Auditoria | ✅ trilha de acções sensíveis a partir dos eventos de domínio, com autor e IP |

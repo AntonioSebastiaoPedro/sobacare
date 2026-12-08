@@ -19,9 +19,9 @@ import type { Papel } from "../types";
 
 const PAPEIS: Record<Papel, string> = { utente: "Utente", staff: "Equipa de instituição", super_admin: "Super-admin" };
 
-export function AdminUtilizadoresPage() {
+export function AdminUtilizadoresPage({ papelFixo, titulo = "Utilizadores", descricao = "Todas as contas da plataforma: utentes, equipas das instituições e administração." }: { papelFixo?: Papel; titulo?: string; descricao?: string } = {}) {
   const { data: eu } = useEu();
-  const [filtro, setFiltro] = useState<FiltroUtilizadores>({ page: 1 });
+  const [filtro, setFiltro] = useState<FiltroUtilizadores>({ page: 1, papel: papelFixo });
   const [pesquisa, setPesquisa] = useState("");
   const pesquisaAdiada = useDeferredValue(pesquisa);
   const { data, isPending } = useUtilizadores({ ...filtro, pesquisa: pesquisaAdiada || undefined });
@@ -29,14 +29,14 @@ export function AdminUtilizadoresPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Gestão de utilizadores" title="Utilizadores" description="Todas as contas da plataforma: utentes, equipas das instituições e administração." />
+      <PageHeader eyebrow="Gestão de utilizadores" title={titulo} description={descricao} />
       <Card className="gap-0 py-0">
         <div className="grid gap-3 border-b p-4 md:grid-cols-[1fr_220px]">
           <div className="relative">
             <Search className="absolute top-2.5 left-3 size-4 text-muted-foreground" />
             <Input className="pl-9" placeholder="Pesquisar por nome, e-mail ou telefone…" value={pesquisa} onChange={(e) => setPesquisa(e.target.value)} />
           </div>
-          <NativeSelect value={filtro.papel ?? ""} onChange={(e) => setFiltro({ page: 1, papel: (e.target.value || undefined) as Papel | undefined })}>
+          <NativeSelect disabled={!!papelFixo} value={filtro.papel ?? ""} onChange={(e) => setFiltro({ page: 1, papel: (e.target.value || undefined) as Papel | undefined })}>
             <option value="">Todos os papéis</option>
             {Object.entries(PAPEIS).map(([v, l]) => (
               <option key={v} value={v}>

@@ -55,6 +55,8 @@ class MarcacoesSeeder extends Seeder
                 continue;
             }
             $inicio = CarbonImmutable::parse($quando);
+            // Datas coerentes: marcada 3 dias antes, confirmada umas horas depois do pedido.
+            $marcadaEm = $inicio->subDays(3)->setTime(9, 15);
 
             Marcacao::query()->withoutGlobalScopes()->create([
                 'codigo' => 'MC-'.Str::upper(Str::random(6)),
@@ -70,12 +72,12 @@ class MarcacoesSeeder extends Seeder
                 'modalidade' => Modalidade::Presencial,
                 'estado' => $estado,
                 'observacoes' => $observacoes,
-                'confirmada_em' => $inicio->subDays(2),
+                'confirmada_em' => $marcadaEm->addHours(4),
                 'cancelada_em' => $estado === EstadoMarcacao::Cancelada ? $inicio->subDay() : null,
                 'cancelada_por' => $estado === EstadoMarcacao::Cancelada ? 'utente' : null,
                 'motivo_cancelamento' => $estado === EstadoMarcacao::Cancelada ? 'Imprevisto familiar' : null,
                 'lembrete_enviado_em' => $inicio->subDay(),
-            ]);
+            ])->forceFill(['created_at' => $marcadaEm, 'updated_at' => $inicio])->saveQuietly();
             $this->pacientes->vincularInstituicao($doente->id, $clinica->id);
         }
     }

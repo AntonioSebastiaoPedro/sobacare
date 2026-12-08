@@ -8,6 +8,7 @@ use Modules\Marcacoes\Events\MarcacaoCancelada;
 use Modules\Marcacoes\Events\MarcacaoConfirmada;
 use Modules\Marcacoes\Events\MarcacaoCriada;
 use Modules\Marcacoes\Events\MarcacaoReagendada;
+use Modules\Notificacoes\Listeners\AvisarRespostaDeSuporte;
 use Modules\Notificacoes\Listeners\NotificarMarcacao;
 use Modules\Notificacoes\Repositories\Contracts\NotificacaoRepositoryInterface;
 use Modules\Notificacoes\Repositories\Eloquent\NotificacaoRepository;
@@ -15,6 +16,7 @@ use Modules\Notificacoes\Services\Canais\EmailCanal;
 use Modules\Notificacoes\Services\Canais\MensagemCurtaCanal;
 use Modules\Notificacoes\Services\NotificacaoService;
 use Modules\Shared\Providers\ModuleServiceProvider;
+use Modules\Suporte\Events\TicketRespondido;
 
 class NotificacoesServiceProvider extends ModuleServiceProvider
 {
@@ -30,6 +32,7 @@ class NotificacoesServiceProvider extends ModuleServiceProvider
         MarcacaoCancelada::class => [NotificarMarcacao::class],
         MarcacaoReagendada::class => [NotificarMarcacao::class],
         LembreteConsultaDevido::class => [NotificarMarcacao::class],
+        TicketRespondido::class => [AvisarRespostaDeSuporte::class],
     ];
 
     public function register(): void

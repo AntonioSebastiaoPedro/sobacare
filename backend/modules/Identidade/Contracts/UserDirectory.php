@@ -23,6 +23,9 @@ interface UserDirectory
 
     public function create(NovoUtilizadorData $data): UserSummary;
 
+    /** @return array{utentes: int, utentes_novos_30d: int, equipa: int} */
+    public function estatisticasGlobais(): array;
+
     /** Envia o link para o utilizador definir a senha (contas criadas por terceiros). */
     public function sendPasswordSetupLink(string $userId): void;
 }

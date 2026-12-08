@@ -48,6 +48,39 @@ class NotificacaoService
         }
     }
 
+    /** Resposta da equipa SobaCare a um ticket: só por e-mail (complementar). */
+    public function avisarRespostaDeSuporte(string $userId, string $ticketId, string $codigo, string $assunto, string $resposta): void
+    {
+        $conta = $this->users->find($userId);
+        if ($conta === null || ($conta->preferenciasNotificacao['email'] ?? true) === false) {
+            return;
+        }
+
+        $mensagem = new Mensagem(
+            assunto: "Resposta ao pedido de suporte {$codigo}",
+            saudacao: 'Olá, '.(strtok($conta->nome, ' ') ?: $conta->nome),
+            linhas: ["A equipa SobaCare respondeu ao seu pedido \"{$assunto}\":", mb_strimwidth($resposta, 0, 600, '…')],
+            textoCurto: "SobaCare: resposta ao pedido {$codigo}.",
+            accaoTexto: 'Ver o pedido',
+            accaoUrl: rtrim((string) config('sobacare.frontend_url'), '/').($conta->papel === 'utente' ? '/utente/suporte' : '/instituicao/suporte'),
+        );
+
+        try {
+            $this->canais['email']->enviar($conta->email, $mensagem);
+            $estado = 'enviada';
+            $erro = null;
+        } catch (Throwable $e) {
+            Log::warning("Falha ao avisar a resposta do ticket {$codigo}: {$e->getMessage()}");
+            $estado = 'falhou';
+            $erro = mb_substr($e->getMessage(), 0, 250);
+        }
+
+        $this->registo->create([
+            'user_id' => $userId, 'canal' => 'email', 'destino' => $conta->email, 'tipo' => 'suporte_resposta',
+            'referencia_id' => $ticketId, 'estado' => $estado, 'erro' => $erro,
+        ]);
+    }
+
     private function enviar(string $canal, string $destino, Mensagem $mensagem, TipoNotificacao $tipo, MarcacaoSummary $marcacao): void
     {
         if ($this->registo->jaEnviada($marcacao->id, $tipo->value, $canal)) {

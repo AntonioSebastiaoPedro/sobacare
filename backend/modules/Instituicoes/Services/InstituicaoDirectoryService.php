@@ -40,6 +40,21 @@ class InstituicaoDirectoryService implements InstituicaoDirectory
             ->all();
     }
 
+    public function estatisticasGlobais(): array
+    {
+        return [
+            'por_estado' => $this->instituicoes->contagemPorEstado(),
+            'activas_por_plano' => $this->instituicoes->contagemActivasPor('plano'),
+            'activas_por_modo' => $this->instituicoes->contagemActivasPor('modo_conectividade'),
+            'novas_30d' => $this->instituicoes->criadasDesde(now()->subDays(30)->toImmutable()),
+        ];
+    }
+
+    public function todas(): array
+    {
+        return $this->instituicoes->todas()->map(fn (Instituicao $i) => $this->summary($i))->values()->all();
+    }
+
     public function findBySlug(string $slug): ?InstituicaoSummary
     {
         $instituicao = $this->instituicoes->findBySlug($slug);

@@ -46,6 +46,22 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ->paginate($this->perPage($filtro->perPage));
     }
 
+    public function estatisticas(): array
+    {
+        $linha = $this->query()
+            ->selectRaw("count(*) filter (where papel = 'utente') as utentes")
+            ->selectRaw("count(*) filter (where papel = 'utente' and created_at >= ?) as utentes_novos_30d", [now()->subDays(30)])
+            ->selectRaw("count(*) filter (where papel = 'staff') as equipa")
+            ->toBase()
+            ->first();
+
+        return [
+            'utentes' => (int) ($linha->utentes ?? 0),
+            'utentes_novos_30d' => (int) ($linha->utentes_novos_30d ?? 0),
+            'equipa' => (int) ($linha->equipa ?? 0),
+        ];
+    }
+
     public function registarAcesso(User $user): void
     {
         $user->forceFill(['ultimo_acesso_em' => now()])->saveQuietly();

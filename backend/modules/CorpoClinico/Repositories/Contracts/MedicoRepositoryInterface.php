@@ -27,6 +27,9 @@ interface MedicoRepositoryInterface extends RepositoryInterface
      */
     public function findManySemContexto(array $ids): Collection;
 
+    /** Médicos activos em toda a rede. */
+    public function contarActivos(): int;
+
     public function doUtilizador(string $instituicaoId, string $userId): ?Medico;
 
     /** @return Collection<int, Medico> */

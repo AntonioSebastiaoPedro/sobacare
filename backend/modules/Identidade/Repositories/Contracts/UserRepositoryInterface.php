@@ -25,4 +25,7 @@ interface UserRepositoryInterface extends RepositoryInterface
     public function paginate(FiltroUtilizadoresData $filtro): LengthAwarePaginator;
 
     public function registarAcesso(User $user): void;
+
+    /** @return array{utentes: int, utentes_novos_30d: int, equipa: int} */
+    public function estatisticas(): array;
 }

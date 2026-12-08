@@ -58,6 +58,11 @@ class UserDirectoryService implements UserDirectory
         return $this->summary($user);
     }
 
+    public function estatisticasGlobais(): array
+    {
+        return $this->users->estatisticas();
+    }
+
     public function sendPasswordSetupLink(string $userId): void
     {
         $user = $this->users->findOrFail($userId);

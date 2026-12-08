@@ -22,6 +22,9 @@ interface MedicoDirectory
     /** @return list<MedicoSummary> médicos activos de uma instituição */
     public function daInstituicao(string $instituicaoId): array;
 
+    /** @return array{medicos_activos: int, especialidades_no_catalogo: int} */
+    public function estatisticasGlobais(): array;
+
     public function oferta(string $instituicaoId, string $especialidadeId): ?OfertaEspecialidadeSummary;
 
     /**

@@ -31,7 +31,8 @@ class MarcacaoUtenteService
      */
     public function listar(string $userId, string $tipo, ?int $perPage): LengthAwarePaginator
     {
-        $ids = $this->pacientes->idsDaConta($userId);
+        // Inclui os dependentes arquivados: o histórico (e as consultas que ainda tenham) continuam visíveis.
+        $ids = $this->pacientes->idsDaContaComArquivados($userId);
         $agora = CarbonImmutable::now();
 
         $filtro = match ($tipo) {
@@ -81,7 +82,8 @@ class MarcacaoUtenteService
 
     public function reagendar(string $userId, string $id, CarbonImmutable $inicio): MarcacaoSummary
     {
-        $marcacao = $this->daConta($userId, $id);
+        // Reagendar cria uma nova marcação: só para fichas activas (não para dependentes arquivados).
+        $marcacao = $this->daConta($userId, $id, incluirArquivados: false);
         $this->dentroDoPrazo($marcacao, 'reagendar');
 
         return $this->apresentador->um($this->ciclo->reagendar($marcacao, $inicio, 'utente', $userId, Canal::PortalUtente));
@@ -96,10 +98,13 @@ class MarcacaoUtenteService
         }
     }
 
-    private function daConta(string $userId, string $id): Marcacao
+    private function daConta(string $userId, string $id, bool $incluirArquivados = true): Marcacao
     {
         $marcacao = $this->marcacoes->findSemContexto($id);
-        if ($marcacao === null || ! $this->pacientes->utilizadorRepresenta($userId, $marcacao->paciente_id)) {
+        $daConta = $marcacao !== null && ($incluirArquivados
+            ? in_array($marcacao->paciente_id, $this->pacientes->idsDaContaComArquivados($userId), true)
+            : $this->pacientes->utilizadorRepresenta($userId, $marcacao->paciente_id));
+        if ($marcacao === null || ! $daConta) {
             throw new DomainException('Marcação não encontrada.', 404);
         }
 

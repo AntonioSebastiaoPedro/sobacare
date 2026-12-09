@@ -4,7 +4,7 @@
 > fases seguintes. Actualiza-se **no mesmo commit** de cada funcionalidade concluída ou alterada (ver
 > [Como manter este documento](#13-como-manter-este-documento)).
 
-**Última actualização:** 08/12/2026 · **Fase actual:** MVP concluído (Fases 0–6); seguem a preparação do lançamento e
+**Última actualização:** 09/12/2026 · **Fase actual:** MVP concluído (Fases 0–6); seguem a preparação do lançamento e
 as fases pós-MVP.
 
 **Legenda:** ✅ feito · 🟡 parcial / com limitações conhecidas · ⏳ planeado (próximo) · 🔜 fase futura (pós-MVP) ·
@@ -35,9 +35,9 @@ as fases pós-MVP.
 | Indicador | Valor |
 |---|---|
 | Módulos de backend | 11 (Shared + 10 de domínio) |
-| Rotas da API (`/api/v1`) | 108 — públicas/conta 23 · utente 15 · instituição 49 · admin 21 |
+| Rotas da API (`/api/v1`) | 111 — públicas/conta 23 · utente 15 · instituição 52 · admin 21 |
 | Páginas do frontend | 41 (3 portais + páginas públicas e de autenticação) |
-| Testes automáticos (Pest) | 138 — 93 de funcionalidades + 45 de regras de arquitectura |
+| Testes automáticos (Pest) | 145 — 100 de funcionalidades + 45 de regras de arquitectura |
 | Análise estática | Larastan nível 5 sem erros · Pint · ESLint · `tsc` sem erros |
 | Portais | Utente (roxo) · Instituição/Standalone (verde-azulado) · Super-Admin (roxo, sidebar escura) |
 
@@ -195,9 +195,18 @@ Copiados do projecto galeria-eventos e adaptados. Pormenor em `docs/comandos-mak
   - a recepção corrige só fichas sem conta.
 - ✅ Exportação de dados pessoais (`FichasExporter`).
 - ✅ Contrato `PacienteDirectory`.
-- 🟡 Dependentes arquivados deixam de aparecer no histórico do portal (continuam na exportação).
-- 🟡 Sem importação CSV de pacientes (botão "Importar Base CSV" da maqueta).
-- 🟡 Sem fusão de fichas duplicadas sem B.I.; sem gestão de alergias ou antecedentes (fora do âmbito de marcação).
+- ✅ Os dependentes arquivados continuam no histórico, na lista de consultas, na lista de espera e na exportação do
+  portal (as consultas ainda activas podem ser canceladas; já não se marca nem reagenda para eles).
+- ✅ Importação CSV (só administrador; botão "Importar Base CSV"): colunas nome e telefone (obrigatórias), e-mail, B.I.,
+  nascimento (`aaaa-mm-dd` ou `dd/mm/aaaa`), sexo e convénio; separador `;` ou `,`; até 5 000 linhas e 2 MB. Primeiro
+  pré-visualiza (novas, ligadas, já existentes, erros por linha) e só grava ao confirmar. Um B.I. que já exista na rede liga
+  a ficha à instituição sem alterar os dados dela. Auditada (`paciente.importacao`).
+- ✅ Fusão de duplicados (só administrador, só fichas sem conta e conhecidas pela instituição): a plataforma sugere pares
+  (mesmo nome e nascimento, ou mesmo telefone); escolhe-se a ficha que fica e, campo a campo, os dados a manter (os vazios
+  são completados). As consultas e a lista de espera passam para a ficha que fica, o duplicado fica arquivado
+  (`fundido_em_id`) e a fusão é auditada (`paciente.fundido`). Fichas com B.I. diferentes não se fundem.
+- 🟡 A fusão não se desfaz pelo portal. Fichas com conta de utente só se fundem pelo suporte (ainda sem ferramenta).
+- 🟡 Sem gestão de alergias ou antecedentes (fora do âmbito de marcação).
 
 ### 3.7 Marcacoes ✅
 - ✅ Estados: pendente → confirmada → concluída ou faltou; cancelada.
@@ -276,6 +285,7 @@ Copiados do projecto galeria-eventos e adaptados. Pormenor em `docs/comandos-mak
   - adesões e estados de instituições;
   - novos membros;
   - confirmações, cancelamentos e reagendamentos.
+  - fusões de fichas de pacientes e importações CSV.
 - ✅ Consulta pelo super-admin com filtros.
 - 🟡 Não regista alterações de dados clínico-administrativos (ex.: correcção de ficha), nem exportações de dados,
   nem leituras de fichas (acesso a dados sensíveis).
@@ -527,9 +537,7 @@ Coisas que funcionam, mas estão incompletas. Algumas já estão referidas nas s
 - Feriados nacionais no código (sem feriados extraordinários nem municipais automáticos).
 
 **Pacientes**
-- Dependentes arquivados saem do histórico do portal.
-- Sem importação CSV.
-- Sem fusão de duplicados.
+- Fusão só para fichas sem conta e sem desfazer; a importação CSV não actualiza fichas existentes.
 
 **Notificações**
 - WhatsApp e SMS em `log`.

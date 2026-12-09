@@ -24,7 +24,7 @@ class ConsultasExporter implements PersonalDataExporter
 
     public function export(string $userId): array
     {
-        $ids = $this->pacientes->idsDaConta($userId);
+        $ids = $this->pacientes->idsDaContaComArquivados($userId);
 
         return array_map(fn (MarcacaoSummary $m) => [
             'codigo' => $m->codigo,

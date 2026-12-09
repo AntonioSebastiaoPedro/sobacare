@@ -27,9 +27,10 @@ use Modules\Pacientes\Database\Factories\PacienteFactory;
  * @property string|null $email
  * @property string|null $convenio
  * @property string|null $registado_por_instituicao_id
+ * @property string|null $fundido_em_id
  */
 #[UseFactory(PacienteFactory::class)]
-#[Fillable(['processo', 'user_id', 'titular_id', 'parentesco', 'nome', 'bi', 'data_nascimento', 'sexo', 'telefone', 'email', 'convenio', 'registado_por_instituicao_id'])]
+#[Fillable(['processo', 'user_id', 'titular_id', 'parentesco', 'nome', 'bi', 'data_nascimento', 'sexo', 'telefone', 'email', 'convenio', 'registado_por_instituicao_id', 'fundido_em_id'])]
 class Paciente extends Model
 {
     /** @use HasFactory<PacienteFactory> */

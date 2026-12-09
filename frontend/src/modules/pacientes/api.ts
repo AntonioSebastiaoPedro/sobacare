@@ -108,3 +108,60 @@ export function useRemoverDependente() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["utente", "pacientes"] }),
   });
 }
+
+// ---------- Importação CSV e fusão de duplicados (administrador da instituição) ----------
+
+export interface RelatorioImportacao {
+  simulacao: boolean;
+  total: number;
+  novas: number;
+  ligadas: number;
+  existentes: number;
+  erros: number;
+  linhas: { linha: number; nome: string; estado: "erro" | "ligada" | "existente"; mensagem: string }[];
+}
+
+/** Sem `confirmar` só pré-visualiza (nada é gravado); com `confirmar` importa. */
+export function useImportarPacientes() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ ficheiro, confirmar }: { ficheiro: File; confirmar: boolean }) => {
+      const corpo = new FormData();
+      corpo.append("ficheiro", ficheiro);
+      if (confirmar) corpo.append("confirmar", "1");
+      return (await api.post<{ data: RelatorioImportacao }>("instituicao/pacientes/importar", corpo)).data;
+    },
+    onSuccess: (r) => {
+      if (!r.simulacao) qc.invalidateQueries({ queryKey: ["instituicao", "pacientes"] });
+    },
+  });
+}
+
+export interface ParDuplicado {
+  motivo: "nome_nascimento" | "telefone";
+  a: Paciente;
+  b: Paciente;
+}
+
+export function useDuplicados(enabled: boolean) {
+  return useQuery({
+    queryKey: ["instituicao", "pacientes", "duplicados"],
+    queryFn: async () => (await api.get<{ data: ParDuplicado[] }>("instituicao/pacientes/duplicados")).data,
+    enabled,
+  });
+}
+
+export const CAMPOS_FUSAO = ["nome", "bi", "data_nascimento", "sexo", "telefone", "email", "convenio"] as const;
+export type CampoFusao = (typeof CAMPOS_FUSAO)[number];
+
+export function useFundirPacientes() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { principal_id: string; duplicado_id: string; manter: Partial<Record<CampoFusao, "principal" | "duplicado">> }) =>
+      (await api.post<{ data: Paciente }>("instituicao/pacientes/fundir", input)).data,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["instituicao", "pacientes"] });
+      qc.invalidateQueries({ queryKey: ["instituicao", "marcacoes"] });
+    },
+  });
+}

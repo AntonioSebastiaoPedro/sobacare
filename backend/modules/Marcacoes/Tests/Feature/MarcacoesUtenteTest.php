@@ -120,3 +120,27 @@ it('o utente não vê marcações de outros', function () {
 
     $this->actingAs(User::factory()->create())->getJson("/api/v1/utente/marcacoes/{$id}")->assertNotFound();
 });
+
+it('as consultas de um dependente arquivado continuam no histórico e na exportação, mas sem novas marcações', function () {
+    $dependente = Paciente::factory()->create(['titular_id' => $this->c['paciente']->id, 'nome' => 'Moisés Gaspar', 'parentesco' => 'Filho']);
+    $id = $this->actingAs($this->c['utente'])->postJson('/api/v1/utente/marcacoes', pedidoMarcacao($this->c, '09:00', ['paciente_id' => $dependente->id]))->json('data.id');
+    $futura = $this->actingAs($this->c['utente'])->postJson('/api/v1/utente/marcacoes', pedidoMarcacao($this->c, '11:00', ['paciente_id' => $dependente->id]))->json('data.id');
+
+    $this->actingAs($this->c['utente'])->deleteJson("/api/v1/utente/dependentes/{$dependente->id}")->assertNoContent();
+
+    // Ainda visíveis e canceláveis, mas sem reagendar nem marcar de novo.
+    $this->actingAs($this->c['utente'])->getJson('/api/v1/utente/marcacoes?tipo=proximas')->assertOk()->assertJsonCount(2, 'data');
+    $this->actingAs($this->c['utente'])->getJson("/api/v1/utente/marcacoes/{$id}")->assertOk()->assertJsonPath('data.paciente.nome', 'Moisés Gaspar');
+    $this->actingAs($this->c['utente'])->patchJson("/api/v1/utente/marcacoes/{$id}/reagendar", ['inicio' => '2026-12-08T10:00:00+01:00'])->assertNotFound();
+    $this->actingAs($this->c['utente'])->postJson('/api/v1/utente/marcacoes', pedidoMarcacao($this->c, '10:00', ['paciente_id' => $dependente->id]))->assertForbidden();
+    $this->actingAs($this->c['utente'])->patchJson("/api/v1/utente/marcacoes/{$futura}/cancelar", ['motivo' => 'Já não precisa'])->assertOk();
+
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-12-09 08:00'));
+    Carbon::setTestNow(Carbon::parse('2026-12-09 08:00'));
+    $this->actingAs($this->c['utente'])->getJson('/api/v1/utente/marcacoes?tipo=passadas')
+        ->assertOk()
+        ->assertJsonPath('data.0.id', $id);
+
+    $exportacao = $this->actingAs($this->c['utente'])->getJson('/api/v1/conta/exportar')->assertOk()->json();
+    expect(collect($exportacao['consultas'] ?? $exportacao['data']['consultas'] ?? [])->pluck('paciente')->all())->toContain('Moisés Gaspar');
+});

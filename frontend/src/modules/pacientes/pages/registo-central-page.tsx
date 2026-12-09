@@ -1,6 +1,6 @@
 "use client";
 
-import { HeartPulse, Pencil, Plus, Search, ShieldCheck, UserPlus, Users } from "lucide-react";
+import { FileUp, GitMerge, HeartPulse, Pencil, Plus, Search, ShieldCheck, UserPlus, Users } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { useMarcacoesInstituicao, useUltimasConsultas } from "@/modules/marcacoes/api";
 import { ESTADOS_MARCACAO } from "@/modules/marcacoes/types";
@@ -18,10 +18,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 import { useEstatisticasPacientes, usePacienteInstituicao, usePacientesInstituicao, type Paciente } from "../api";
+import { DuplicadosDialog } from "../components/duplicados-dialog";
+import { ImportarCsvDialog } from "../components/importar-csv-dialog";
 import { PacienteRecepcaoDialog } from "../components/paciente-recepcao-dialog";
 
 export function RegistoCentralPage() {
-  const { papel } = useTenant();
+  const { papel, isAdmin } = useTenant();
   const [pesquisa, setPesquisa] = useState("");
   const [page, setPage] = useState(1);
   const { data, isPending } = usePacientesInstituicao(useDeferredValue(pesquisa), page);
@@ -29,6 +31,8 @@ export function RegistoCentralPage() {
   const { data: ultimas } = useUltimasConsultas((data?.data ?? []).map((p) => p.id));
   const [activoId, setActivoId] = useState<string | null>(null);
   const [dialogo, setDialogo] = useState<{ paciente?: Paciente } | null>(null);
+  const [importar, setImportar] = useState(false);
+  const [duplicados, setDuplicados] = useState(false);
   const podeRegistar = papel !== "medico";
   const activo = activoId ?? data?.data[0]?.id ?? null;
 
@@ -39,11 +43,23 @@ export function RegistoCentralPage() {
         title="Registo Central de Pacientes"
         description="Pacientes atendidos ou registados na instituição. As fichas de utentes com conta são mantidas pelo próprio utente."
         actions={
-          podeRegistar ? (
-            <Button onClick={() => setDialogo({})}>
-              <Plus className="size-4" /> Registar Novo Paciente
-            </Button>
-          ) : null
+          <>
+            {isAdmin ? (
+              <>
+                <Button variant="outline" onClick={() => setDuplicados(true)}>
+                  <GitMerge className="size-4" /> Duplicados
+                </Button>
+                <Button variant="outline" onClick={() => setImportar(true)}>
+                  <FileUp className="size-4" /> Importar Base CSV
+                </Button>
+              </>
+            ) : null}
+            {podeRegistar ? (
+              <Button onClick={() => setDialogo({})}>
+                <Plus className="size-4" /> Registar Novo Paciente
+              </Button>
+            ) : null}
+          </>
         }
       />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
@@ -106,6 +122,8 @@ export function RegistoCentralPage() {
         </Card>
         <FichaActiva pacienteId={activo} onEditar={(p) => setDialogo({ paciente: p })} podeEditar={podeRegistar} />
       </div>
+      {importar ? <ImportarCsvDialog onClose={() => setImportar(false)} /> : null}
+      {duplicados ? <DuplicadosDialog onClose={() => setDuplicados(false)} /> : null}
       {dialogo ? <PacienteRecepcaoDialog paciente={dialogo.paciente} onClose={() => setDialogo(null)} onGuardado={(p) => setActivoId(p.id)} /> : null}
     </>
   );

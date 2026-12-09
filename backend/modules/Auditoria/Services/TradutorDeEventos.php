@@ -13,6 +13,8 @@ use Modules\Instituicoes\Events\MembroAdicionado;
 use Modules\Marcacoes\Events\MarcacaoCancelada;
 use Modules\Marcacoes\Events\MarcacaoConfirmada;
 use Modules\Marcacoes\Events\MarcacaoReagendada;
+use Modules\Pacientes\Events\FichasFundidas;
+use Modules\Pacientes\Events\PacientesImportados;
 
 /** Converte os eventos de domínio dos outros módulos em entradas da trilha de auditoria. */
 class TradutorDeEventos
@@ -22,6 +24,7 @@ class TradutorDeEventos
         SessaoIniciada::class, UtenteRegistado::class, EstadoContaAlterado::class,
         AdesaoSolicitada::class, InstituicaoEstadoAlterado::class, MembroAdicionado::class,
         MarcacaoConfirmada::class, MarcacaoCancelada::class, MarcacaoReagendada::class,
+        FichasFundidas::class, PacientesImportados::class,
     ];
 
     public function __construct(private readonly InstituicaoDirectory $instituicoes) {}
@@ -58,6 +61,16 @@ class TradutorDeEventos
             $evento instanceof MarcacaoReagendada => new EntradaAuditoria(
                 'marcacao.reagendada', 'marcacoes', "Marcação {$evento->marcacao->codigo} reagendada",
                 $actorId, $evento->marcacao->instituicaoId, 'marcacao', $evento->marcacao->id, ['inicio_anterior' => $evento->inicioAnterior],
+            ),
+            $evento instanceof FichasFundidas => new EntradaAuditoria(
+                'paciente.fundido', 'pacientes', "Fichas fundidas: {$evento->processoOrigem} → {$evento->processoDestino}",
+                $evento->fundidoPor !== '' ? $evento->fundidoPor : $actorId, $evento->instituicaoId, 'paciente', $evento->destinoId,
+                ['origem_id' => $evento->origemId, 'processo_origem' => $evento->processoOrigem],
+            ),
+            $evento instanceof PacientesImportados => new EntradaAuditoria(
+                'paciente.importacao', 'pacientes', "Importação CSV de pacientes: {$evento->novas} novas, {$evento->ligadas} ligadas",
+                $evento->importadoPor !== '' ? $evento->importadoPor : $actorId, $evento->instituicaoId, 'instituicao', $evento->instituicaoId,
+                ['novas' => $evento->novas, 'ligadas' => $evento->ligadas],
             ),
             default => null,
         };

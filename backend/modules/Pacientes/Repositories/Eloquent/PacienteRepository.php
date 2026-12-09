@@ -119,6 +119,37 @@ class PacienteRepository extends BaseRepository implements PacienteRepositoryInt
         DB::table('paciente_instituicao')->insertOrIgnore(['paciente_id' => $pacienteId, 'instituicao_id' => $instituicaoId, 'created_at' => now()]);
     }
 
+    public function instituicoesDe(string $pacienteId): array
+    {
+        /** @var list<string> */
+        return DB::table('paciente_instituicao')->where('paciente_id', $pacienteId)->pluck('instituicao_id')->all();
+    }
+
+    public function possiveisDuplicados(string $instituicaoId, int $limite): array
+    {
+        $daInstituicao = fn (string $alias) => "exists (select 1 from paciente_instituicao pi where pi.paciente_id = {$alias}.id and pi.instituicao_id = ?)";
+        $semConta = fn (string $alias) => "{$alias}.user_id is null and {$alias}.titular_id is null and {$alias}.deleted_at is null";
+
+        $linhas = DB::select("
+            select a.id as a, b.id as b,
+                case when lower(trim(a.nome)) = lower(trim(b.nome)) and a.data_nascimento = b.data_nascimento
+                     then 'nome_nascimento' else 'telefone' end as motivo
+            from pacientes a
+            join pacientes b on a.id < b.id
+            where {$semConta('a')} and {$semConta('b')}
+              and {$daInstituicao('a')} and {$daInstituicao('b')}
+              and (a.bi is null or b.bi is null or a.bi = b.bi)
+              and (
+                (lower(trim(a.nome)) = lower(trim(b.nome)) and a.data_nascimento is not null and a.data_nascimento = b.data_nascimento)
+                or (a.telefone is not null and a.telefone = b.telefone)
+              )
+            order by a.nome
+            limit ?
+        ", [$instituicaoId, $instituicaoId, $limite]);
+
+        return array_map(fn ($l) => ['a' => (string) $l->a, 'b' => (string) $l->b, 'motivo' => (string) $l->motivo], $linhas);
+    }
+
     public function findMany(array $ids): Collection
     {
         return $this->query()->withTrashed()->with('titular')->whereIn('id', $ids)->get();

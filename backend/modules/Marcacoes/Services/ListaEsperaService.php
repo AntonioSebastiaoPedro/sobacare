@@ -41,7 +41,7 @@ class ListaEsperaService
     /** @return list<EntradaEsperaView> */
     public function listar(string $userId): array
     {
-        return $this->vistas($this->lista->dosPacientes($this->pacientes->idsDaConta($userId)));
+        return $this->vistas($this->lista->dosPacientes($this->pacientes->idsDaContaComArquivados($userId)));
     }
 
     public function inscrever(string $userId, NovaEntradaEsperaData $dados): EntradaEsperaView
@@ -87,7 +87,7 @@ class ListaEsperaService
     public function sair(string $userId, string $id): void
     {
         $entrada = $this->lista->find($id);
-        if ($entrada === null || ! $this->pacientes->utilizadorRepresenta($userId, $entrada->paciente_id)) {
+        if ($entrada === null || ! in_array($entrada->paciente_id, $this->pacientes->idsDaContaComArquivados($userId), true)) {
             throw new DomainException('Inscrição não encontrada.', 404);
         }
         $this->lista->delete($entrada);
@@ -118,7 +118,8 @@ class ListaEsperaService
             // A vaga pode já não existir (ex.: reocupada, ausência do médico, já dentro da antecedência mínima).
             $livre[$modalidade] ??= $this->agenda->vagaEm($cancelada->medicoId, $inicio, $modalidade) !== null;
             $paciente = $pacientes[$entrada->paciente_id] ?? null;
-            if (! $livre[$modalidade] || $paciente === null) {
+            // Um dependente arquivado já não pode marcar: não vale a pena avisá-lo.
+            if (! $livre[$modalidade] || $paciente === null || ! $this->pacientes->utilizadorRepresenta($entrada->user_id, $entrada->paciente_id)) {
                 continue;
             }
 

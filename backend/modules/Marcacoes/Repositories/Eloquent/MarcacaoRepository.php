@@ -117,6 +117,11 @@ class MarcacaoRepository extends BaseRepository implements MarcacaoRepositoryInt
             ->get();
     }
 
+    public function transferirDePaciente(string $origemId, string $destinoId): int
+    {
+        return $this->query()->withoutGlobalScopes()->where('paciente_id', $origemId)->update(['paciente_id' => $destinoId]);
+    }
+
     public function pendentesPorComecar(): Collection
     {
         return $this->query()->withoutGlobalScopes()

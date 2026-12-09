@@ -49,6 +49,9 @@ interface MarcacaoRepositoryInterface extends RepositoryInterface
     /** @return Collection<int, Marcacao> pendentes que ainda não começaram, de todas as instituições */
     public function pendentesPorComecar(): Collection;
 
+    /** Passa as marcações de um paciente para outro (fusão de fichas); devolve quantas. */
+    public function transferirDePaciente(string $origemId, string $destinoId): int;
+
     /** @return Collection<int, Marcacao> a lembrar: activas a começar até $ate e ainda sem lembrete (sem contexto) */
     public function paraLembrete(CarbonImmutable $ate): Collection;
 

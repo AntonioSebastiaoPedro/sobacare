@@ -42,6 +42,13 @@ class ListaEsperaRepository extends BaseRepository implements ListaEsperaReposit
             ->get();
     }
 
+    public function transferirDePaciente(string $origemId, string $destinoId): void
+    {
+        $medicosDoDestino = $this->query()->where('paciente_id', $destinoId)->pluck('medico_id');
+        $this->query()->where('paciente_id', $origemId)->whereIn('medico_id', $medicosDoDestino)->delete();
+        $this->query()->where('paciente_id', $origemId)->update(['paciente_id' => $destinoId]);
+    }
+
     public function contarDaConta(string $userId): int
     {
         return $this->query()->where('user_id', $userId)->whereDate('ate', '>=', today())->count();

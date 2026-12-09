@@ -21,6 +21,13 @@ interface PacienteDirectory
     /** @return list<string> IDs dos pacientes da conta (o utente e os dependentes) */
     public function idsDaConta(string $userId): array;
 
+    /**
+     * Também os dependentes arquivados (removidos da família): o histórico deles continua a ser da conta.
+     *
+     * @return list<string>
+     */
+    public function idsDaContaComArquivados(string $userId): array;
+
     /** O utilizador pode marcar para este paciente (é ele próprio ou um dependente seu). */
     public function utilizadorRepresenta(string $userId, string $pacienteId): bool;
 

@@ -35,6 +35,11 @@ class PacienteDirectoryService implements PacienteDirectory
         return $this->pacientes->daConta($userId)->pluck('id')->values()->all();
     }
 
+    public function idsDaContaComArquivados(string $userId): array
+    {
+        return $this->pacientes->todasDaConta($userId)->pluck('id')->values()->all();
+    }
+
     public function utilizadorRepresenta(string $userId, string $pacienteId): bool
     {
         return $this->pacientes->daConta($userId)->contains('id', $pacienteId);

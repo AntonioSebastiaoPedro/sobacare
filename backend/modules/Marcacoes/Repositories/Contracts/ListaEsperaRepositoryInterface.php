@@ -24,4 +24,7 @@ interface ListaEsperaRepositoryInterface extends RepositoryInterface
     public function paraVaga(string $medicoId, CarbonImmutable $dia): Collection;
 
     public function contarDaConta(string $userId): int;
+
+    /** Fusão de fichas: as inscrições passam para o destino; as que já existiriam com o mesmo médico são descartadas. */
+    public function transferirDePaciente(string $origemId, string $destinoId): void;
 }

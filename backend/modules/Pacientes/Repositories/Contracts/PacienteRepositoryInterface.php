@@ -43,6 +43,17 @@ interface PacienteRepositoryInterface extends RepositoryInterface
 
     public function vincular(string $pacienteId, string $instituicaoId): void;
 
+    /** @return list<string> instituições que conhecem o paciente */
+    public function instituicoesDe(string $pacienteId): array;
+
+    /**
+     * Pares de fichas sem conta, conhecidas pela instituição, que parecem a mesma pessoa: mesmo nome e data de
+     * nascimento, ou mesmo telefone (sem B.I. diferentes).
+     *
+     * @return list<array{a: string, b: string, motivo: string}>
+     */
+    public function possiveisDuplicados(string $instituicaoId, int $limite): array;
+
     /**
      * @param  list<string>  $ids
      * @return Collection<int, Paciente> com o titular carregado (contactos dos dependentes); inclui arquivadas

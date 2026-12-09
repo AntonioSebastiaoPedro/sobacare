@@ -23,6 +23,14 @@ export function HistoricoPage() {
   const { data, isPending } = useMinhasMarcacoes("passadas", page);
   const { data: pacientes } = useMeusPacientes();
   const lista = (data?.data ?? []).filter((m) => !pacienteId || m.paciente.id === pacienteId);
+  // A família actual mais quem já saiu dela (dependentes arquivados continuam com o seu histórico).
+  const pessoas = [
+    ...(pacientes ?? []).map((p) => ({ id: p.id, nome: p.nome })),
+    ...(data?.data ?? [])
+      .map((m) => m.paciente)
+      .filter((p, i, todos) => !(pacientes ?? []).some((a) => a.id === p.id) && todos.findIndex((o) => o.id === p.id) === i)
+      .map((p) => ({ id: p.id, nome: `${p.nome} (já não faz parte da família)` })),
+  ];
   const ultima = data?.data[0];
 
   return (
@@ -46,7 +54,7 @@ export function HistoricoPage() {
           <p className="text-sm text-muted-foreground">Receitas, exames e internamentos ficam disponíveis numa próxima fase.</p>
           <NativeSelect className="w-56" value={pacienteId} onChange={(e) => setPacienteId(e.target.value)}>
             <option value="">Toda a família</option>
-            {(pacientes ?? []).map((p) => (
+            {pessoas.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.nome}
               </option>

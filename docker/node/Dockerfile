@@ -18,7 +18,8 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     API_PROXY=http://nginx:80
 COPY --from=deps /build/node_modules ./node_modules
 COPY frontend/ ./
-RUN npm run build
+# public/ pode não existir no repositório (vazia): o COPY da fase final precisa dela.
+RUN mkdir -p public && npm run build
 
 FROM node:22-alpine AS runner
 WORKDIR /app

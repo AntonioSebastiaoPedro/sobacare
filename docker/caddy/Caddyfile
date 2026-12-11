@@ -13,8 +13,8 @@
 # 	}
 # }
 
-# 2) O site (substituir pelo domínio real).
-sobacare.ao {
+# 2) O site.
+sobacare.shopall.ao {
 	encode gzip zstd
 	request_body {
 		max_size 25MB
@@ -23,8 +23,4 @@ sobacare.ao {
 		# Só o IP real do visitante (o Laravel confia no nginx do contentor e lê este cabeçalho).
 		header_up X-Forwarded-For {client_ip}
 	}
-}
-
-www.sobacare.ao {
-	redir https://sobacare.ao{uri} permanent
 }

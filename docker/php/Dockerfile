@@ -17,7 +17,9 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY backend/ ./
 COPY --from=vendor /build/vendor ./vendor
 # O autoload só é gerado aqui porque precisa das pastas modules/ (PSR-4 dos módulos).
-RUN composer dump-autoload --optimize --no-dev --no-scripts \
+# resources/views não existe no repositório (API sem Blade), mas o 'artisan optimize' exige-a.
+RUN mkdir -p resources/views \
+ && composer dump-autoload --optimize --no-dev --no-scripts \
  && chown -R www-data:www-data storage bootstrap/cache
 # Os serviços (php-fpm, queue, scheduler, reverb) correm sem privilégios de root.
 USER www-data
